@@ -1,0 +1,49 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned MoonBit SDK and FFmpeg
+        run: |
+          curl --retry 3 -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/moon.sh"
+          bash "$RUNNER_TEMP/moon.sh"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Check and test all library backends
+        run: |
+          moon version --all
+          moon fmt --check
+          moon check --target all --deny-warn
+          moon test --target all --deny-warn
+          moon info
+          git diff --exit-code -- '*.mbti'
+          python3 tools/count_core.py
+      - name: Run examples, codec comparisons and package check
+        run: |
+          moon run example --target wasm-gc
+          moon build --target js --release --deny-warn
+          python3 tools/verify.py
+          moon package
