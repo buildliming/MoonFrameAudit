@@ -5,6 +5,7 @@ pub suberror AuditError {
   InvalidPlane(String)
   InvalidSetting(String)
   LimitExceeded(String)
+  InvalidState(String)
 }
 
 ///|
@@ -17,6 +18,7 @@ pub impl Show for AuditError with fn output(self, logger) {
     InvalidPlane(reason) => ("frame", reason)
     InvalidSetting(reason) => ("option", reason)
     LimitExceeded(reason) => ("limit", reason)
+    InvalidState(reason) => ("state", reason)
   }
   logger.write_string("\{category}: \{reason}")
 }
