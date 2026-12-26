@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>MoonFrameAudit · 视频核验报告</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152d38;--teal:#006e64;--line:#d6e2e2;--soft:#f3f7f7}
+body{margin:0;color:var(--ink);background:var(--soft);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:34px 32px}
+header,.toolbar,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}
+h1,h2,p,figure{margin:0}h1{font-size:25px;line-height:1.45}h2{font-size:18px}
+small,.muted,figcaption{color:#506974;font-size:13px}
+button,select{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:6px 13px;background:white;color:var(--ink)}
+button:hover,select:hover{border-color:var(--teal)}
+.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,select:focus-visible{outline:3px solid #f4a636;outline-offset:2px}
+section,aside{border:1px solid var(--line);background:white;border-radius:12px;padding:21px 24px}
+#summary{font-size:19px;font-weight:600}
+.legend{font-size:13px;gap:19px;margin-top:12px}
+i{display:inline-block;background:var(--shade);width:10px;height:10px;border-radius:2px;margin-right:6px}
+#tracks{margin:20px 0 12px}
+.track{display:grid;grid-template-columns:56px 1fr 62px;align-items:center;font-size:13px;gap:12px;margin:10px 0}
+.bar{height:19px;position:relative;background:#e9f2f1;border-radius:3px}
+.block{position:absolute;top:0;height:100%;min-width:2px}
+.block.active{outline:2px solid #132d39;z-index:1;outline-offset:2px}
+.layout{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) 386px;gap:18px;align-items:start}
+.toolbar{justify-content:space-between}
+.scroll{overflow:auto;margin-top:16px;max-height:430px}
+table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;background:var(--soft);position:sticky;top:0;font-weight:500}
+td button{font-size:14px;text-align:left;background:none;border:none;padding:3px 0}
+tr.selected{background:#e6f6f2;box-shadow:inset 3px 0 var(--teal)}
+tbody tr{cursor:pointer}tbody tr:hover{background:#edf6f5}
+#detail p{margin-top:10px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:4/3;background:#e4eeee}
+figcaption{padding-top:4px}
+#note{margin-top:18px}
+#error{color:#a13728;background:#fff4ee;padding:10px 16px;margin-bottom:14px}
+#notice{margin-top:10px;font-size:13px;color:#895020}
+header>div,section,aside,figure{min-width:0;overflow-wrap:anywhere}
+@media(max-width:940px){.layout{grid-template-columns:minmax(0,1fr)}.gallery{max-width:400px}main{padding:20px 14px}section,aside{padding:16px}h1{font-size:22px}}
+@media(max-width:480px){td,th{padding:10px 5px}table,td button,th{font-size:12px}.legend{gap:10px}.track{grid-template-columns:46px 1fr 48px;gap:8px}#summary{font-size:16px}}
+</style>
+<main>
+<header>
+<div><h1>MoonFrameAudit <span style="font-weight:400">/ 视频核验</span></h1>
+<p class="muted" id="subtitle"></p></div>
+<div class="toolbar"><button id="reset">查看示例</button><button class="primary" id="open">打开 JSON 报告</button><input type="file" id="file" accept=".json" hidden></div>
+</header>
+<div role="alert" id="error" hidden></div>
+<section aria-label="视频时间线">
+<p id="summary"></p><div id="tracks"></div><div class="legend" id="legend"></div>
+<p id="notice"></p>
+</section>
+<div class="layout">
+<section><div class="toolbar"><h2>核验区间</h2><select id="filter" aria-label="筛选区间"><option value="issues">仅显示差异</option><option value="all">全部区间</option></select></div>
+<div class="scroll"><table><thead><tr><th>类型</th><th>参考片帧号</th><th>交付片帧号</th><th>交付片起点</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted" style="margin-top:14px">帧号从 0 开始。区间含起点、不含终点，竖线表示该侧只有定位点。</p>
+</section>
+<aside id="detail" aria-live="polite"></aside>
+</div>
+<p class="muted" id="note">所有数据都在本地读取。亮度网格只反映画面概况，精确边缘和色彩请回到原片核对。</p>
+</main>
+<script id="demo" type="application/json">{"schema":"moonframeaudit/1","reference":{"width":320,"height":180,"frames":90,"fps_num":25,"fps_den":1},"candidate":{"width":320,"height":180,"frames":91,"fps_num":25,"fps_den":1},"grid":[16,12],"settings":{"window":12,"gap":48,"cell":24,"mean":6,"repeat":3},"counts":{"matched":86,"changed":3,"missing":1,"inserted":1,"repeated":1},"alignment":{"cost":404,"ties":1,"touched_band":false},"runs":[{"kind":"match","reference":{"start":0,"end":18,"start_ms":0,"end_ms":720},"candidate":{"start":0,"end":18,"start_ms":0,"end_ms":720},"evidence":null},{"kind":"missing","reference":{"start":18,"end":19,"start_ms":720,"end_ms":760},"candidate":{"start":18,"end":18,"start_ms":720,"end_ms":720},"evidence":null},{"kind":"match","reference":{"start":19,"end":41,"start_ms":760,"end_ms":1640},"candidate":{"start":18,"end":40,"start_ms":720,"end_ms":1600},"evidence":null},{"kind":"repeated","reference":{"start":41,"end":41,"start_ms":1640,"end_ms":1640},"candidate":{"start":40,"end":41,"start_ms":1600,"end_ms":1640},"evidence":null},{"kind":"match","reference":{"start":41,"end":55,"start_ms":1640,"end_ms":2200},"candidate":{"start":41,"end":55,"start_ms":1640,"end_ms":2200},"evidence":null},{"kind":"inserted","reference":{"start":55,"end":55,"start_ms":2200,"end_ms":2200},"candidate":{"start":55,"end":56,"start_ms":2200,"end_ms":2240},"evidence":null},{"kind":"match","reference":{"start":55,"end":65,"start_ms":2200,"end_ms":2600},"candidate":{"start":56,"end":66,"start_ms":2240,"end_ms":2640},"evidence":null},{"kind":"changed","reference":{"start":65,"end":68,"start_ms":2600,"end_ms":2720},"candidate":{"start":66,"end":69,"start_ms":2640,"end_ms":2760},"evidence":{"ref_index":65,"cand_index":66,"mean_x100":1002,"peak":194,"changed_cells":12,"regions":[{"grid":[4,3,8,6],"reference":[80,45,160,90],"candidate":[80,45,160,90],"cells":12,"peak":194}],"reference_hex":"4940464c5bb0d2d22929456d6c90aaaa2822273444aed2d229293e7d6e90aaad3937425d63b3d2d229293d7a7089afc85151649191b8d2d2292943646085aaab5151649191b8d2c13859616b6f90aaaa51516491919f703c3b343d776b90aaaa51516d939b92a5ce29293d6a6a90aaaa7f8e918d8ab8d2d229293f717192aaaa8b627183839ad2d2292950787794aaaa51517183839ad2d2292959717192aaaa5151648989b8d2d229293d6a6a90aaaa5151648d8db8d2d229303d6a6a90aaaa","candidate_hex":"4940464c5bb0d2d22929456d6c90aaaa2822273444aed2d229293e7d6e90aaad3937425d63b3d2d229293d7a7089afc85151649110101010292943646085aaab51516491101010103859616b6f90aaaa515164911010ebeb3b343d776b90aaaa51516d939b92a5ce29293d6a6a90aaaa7f8e918d8ab8d2d229293f717192aaaa8b627183839ad2d2292950787794aaaa51517183839ad2d2292959717192aaaa5151648989b8d2d229293d6a6a90aaaa5151648d8db8d2d229303d6a6a90aaaa"}},{"kind":"match","reference":{"start":68,"end":90,"start_ms":2720,"end_ms":3600},"candidate":{"start":69,"end":91,"start_ms":2760,"end_ms":3640},"evidence":null}]}</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const kinds={match:["匹配","#99c5bd"],missing:["缺帧","#c34f38"],repeated:["重复","#7651b8"],inserted:["插入","#2276bc"],changed:["画面变化","#d69314"]}
+const sides=["reference","candidate"]
+const make=(tag,txt="")=>{const el=document.createElement(tag);el.textContent=txt;return el}
+const range=s=>s.start===s.end?"│ "+s.start:"["+s.start+", "+s.end+")"
+const at=ms=>(ms/1000).toFixed(3)+" s"
+let report
+function validate(r){
+  const need=x=>{if(!x)throw Error("文件不符合 MoonFrameAudit v1 报告格式")}
+  need(r?.schema==="moonframeaudit/1"&&Array.isArray(r.runs)&&r.runs.length>0&&r.runs.length<=20000)
+  need(r.alignment&&r.counts&&r.grid?.join()==="16,12")
+  for(const s of sides){
+    let cursor=0
+    for(const row of r.runs){
+      const p=row[s]
+      need(Object.hasOwn(kinds,row.kind)&&p&&p.start===cursor&&Number.isInteger(p.end)&&p.end>=cursor&&Number.isFinite(p.start_ms)&&Number.isFinite(p.end_ms))
+      cursor=p.end
+      const e=row.evidence
+      if(e){
+        need(Array.isArray(e.regions)&&e.regions.length<=192)
+        for(const q of e.regions)need([q.grid,q.candidate,q.reference].every(b=>Array.isArray(b)&&b.length===4&&b.every(Number.isInteger)))
+        if(e.reference_hex!==undefined)need(sides.every(side=>/^[0-9a-f]{384}$/i.test(e[side+"_hex"])))
+      }
+    }
+    need(cursor===r[s]?.frames&&cursor>0&&cursor<=100000)
+  }
+}
+function tag(kind,text){
+  const el=make("span",text), dot=make("i")
+  dot.style.setProperty("--shade",kinds[kind][1]);el.prepend(dot);return el
+}
+function show(r,name){
+  validate(r);report=r;$("error").hidden=true
+  const c=r.counts
+  $("subtitle").textContent=name+"  ·  "+r.reference.fps_num+"/"+r.reference.fps_den+" fps  ·  "+r.reference.width+" × "+r.reference.height+" → "+r.candidate.width+" × "+r.candidate.height
+  const issues=r.runs.filter(x=>x.kind!=="match").length
+  $("summary").textContent=issues?"共 "+issues+" 段差异，"+c.matched+" 对画面匹配":"全部 "+c.matched+" 对画面均在阈值内"
+  $("legend").replaceChildren()
+  for(const [k,[label]] of Object.entries(kinds))$("legend").append(tag(k,label+" "+c[k==="match"?"matched":k]))
+  $("notice").textContent=[r.alignment.ties?"对齐路径有 "+r.alignment.ties+" 处同分选择，重复画面的确切位置可能有多种解释。":"",r.alignment.touched_band?"已触及搜索窗口边界，建议扩大窗口复核。":""].join(" ")
+  $("filter").value=issues?"issues":"all"
+  list()
+}
+function list(){
+  const rows=$("rows");rows.replaceChildren()
+  let first,changed
+  report.runs.forEach((r,i)=>{
+    if($("filter").value==="issues"&&r.kind==="match")return
+    first??=i
+    if(r.kind==="changed")changed??=i
+    const tr=make("tr"),cell=make("td"),btn=make("button")
+    btn.append(tag(r.kind,kinds[r.kind][0]));cell.append(btn)
+    tr.append(cell,make("td",range(r.reference)),make("td",range(r.candidate)),make("td",at(r.candidate.start_ms)))
+    tr.dataset.id=i;tr.onclick=()=>select(i);rows.append(tr)
+  })
+  if(first===undefined){const tr=make("tr"),td=make("td","当前报告没有差异");td.colSpan=4;tr.append(td);rows.append(tr)}
+  select(changed??first??0)
+}
+function paint(side,proof){
+  const fig=make("figure"),canvas=make("canvas")
+  canvas.width=320;canvas.height=240
+  const ctx=canvas.getContext("2d"),hex=proof[side+"_hex"]
+  for(let i=0;i<192;i++){
+    const v=parseInt(hex.slice(i*2,i*2+2),16)
+    ctx.fillStyle="rgb("+[v,v,v]+")";ctx.fillRect(i%16*20,Math.floor(i/16)*20,20,20)
+  }
+  ctx.lineWidth=4;ctx.strokeStyle="#ffb12d"
+  for(const {grid:[x,y,u,v]} of proof.regions)ctx.strokeRect(x*20+2,y*20+2,(u-x)*20-4,(v-y)*20-4)
+  fig.append(canvas,make("figcaption",side==="reference"?"参考帧 "+proof.ref_index:"交付帧 "+proof.cand_index));return fig
+}
+function select(i){
+  for(const tr of $("rows").children)tr.classList.toggle("selected",+tr.dataset.id===i)
+  const tracks=$("tracks");tracks.replaceChildren()
+  const limit=Math.max(report.reference.frames,report.candidate.frames)
+  for(const s of sides){
+    const row=make("div"),bar=make("div")
+    row.className="track";bar.className="bar"
+    report.runs.forEach((r,j)=>{
+      const p=r[s],el=make("div")
+      if(p.end===p.start&&j!==i)return
+      el.className="block"+(j===i?" active":"")
+      Object.assign(el.style,{left:p.start/limit*100+"%",width:(p.end-p.start)/limit*100+"%",background:kinds[r.kind][1]})
+      el.title=kinds[r.kind][0]+" "+range(p);bar.append(el)
+    })
+    row.append(make("span",s==="reference"?"参考片":"交付片"),bar,make("span",report[s].frames+" 帧"));tracks.append(row)
+  }
+  const r=report.runs[i],d=$("detail"),e=r.evidence
+  d.replaceChildren(make("h2",kinds[r.kind][0]+" · "+at(r.candidate.start_ms)))
+  d.append(make("p","参考片 "+range(r.reference)+" → 交付片 "+range(r.candidate)))
+  if(e){
+    if(e.reference_hex){
+      const images=make("div");images.className="gallery";images.append(...sides.map(s=>paint(s,e)));d.append(images)
+    }else d.append(make("p","如需查看缩略图，请用 --thumbnails 生成报告。"))
+    d.append(make("p","代表帧的 "+e.changed_cells+" 个网格单元达到阈值。平均亮度差 "+(e.mean_x100/100).toFixed(2)+"，最大差 "+e.peak+"。"))
+    for(const b of e.regions.slice(0,6)){
+      const [l,t,r,bottom]=b.candidate
+      d.append(make("p","交付片区域从 ("+l+", "+t+") 到 ("+r+", "+bottom+")，右下边界不计入。"))
+    }
+    if(e.regions.length>6)d.append(make("p","另有 "+(e.regions.length-6)+" 个区域，详见 JSON。"))
+  }else{
+    d.append(make("p",({match:"这一段的平均亮度差和单格亮度差都低于阈值。",missing:"参考片这段画面在交付片中没有配对。请检查交付片定位点前后的画面。",repeated:"交付片有额外画面，各格亮度与前一帧接近。请核对是否有意定格。",inserted:"交付片这段画面在参考片中没有配对。请检查是否有意插入。"})[r.kind]))
+  }
+}
+$("filter").onchange=list
+$("open").onclick=()=>$("file").click()
+$("file").onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return
+  try{
+    if(f.size>64*1024*1024)throw Error("文件超过 64 MiB，请分段核验。")
+    show(JSON.parse(await f.text()),f.name)
+  }catch(e){$("error").textContent="无法读取报告。"+e.message;$("error").hidden=false}
+  ev.target.value=""
+}
+$("reset").onclick=()=>show(JSON.parse($("demo").textContent),"示例 · FFmpeg 测试片")
+$("reset").click()
+</script>
+</html>
