@@ -1,0 +1,198 @@
+///|
+/// One monotone step. Indices start at zero. Missing consumes only a
+/// reference frame. Extra consumes only a candidate frame.
+pub(all) enum Step {
+  Pair(Int32, Int32)
+  Missing(Int32)
+  Extra(Int32)
+}
+
+///|
+/// Cost and diagnostics of the minimum-cost path inside the requested band.
+/// Ties count alternative predecessor moves on the selected traceback.
+pub struct Alignment {
+  steps : Array[Step]
+  cost : Int32
+  ties : Int32
+  touched_band : Bool
+}
+
+///|
+const INF : Int32 = 1000000000
+
+///|
+const DIAGONAL : Int32 = 1
+
+///|
+const DELETE : Int32 = 2
+
+///|
+const INSERT : Int32 = 4
+
+///|
+/// Scaled mean absolute block error plus a contribution from the worst cell.
+/// A single substitution costs less than deleting and inserting at that
+/// position. This keeps isolated visual changes paired for inspection.
+fn pair_cost(a : Bytes, b : Bytes, gap : Int32) -> Int32 {
+  let mut total = 0
+  let mut peak = 0
+  for k = 0; k < CELLS; k = k + 1 {
+    let delta = (a[k].to_int() - b[k].to_int()).abs()
+    total += delta
+    if delta > peak {
+      peak = delta
+    }
+  }
+  let scaled_mean = (4 * total + CELLS / 2) / CELLS
+  (scaled_mean + peak / 4).min(2 * gap - 1)
+}
+
+///|
+/// Each row represents diagonals j-i in [-window, window]. The previous row
+/// at offset k is (i-1,j-1), k+1 is (i-1,j), and k-1 on the current row is
+/// (i,j-1). Off-band cells can never be predecessors.
+priv struct Lattice {
+  window : Int32
+  width : Int32
+  moves : FixedArray[Byte]
+  mut prev : FixedArray[Int32]
+  mut curr : FixedArray[Int32]
+}
+
+///|
+fn Lattice::new(n : Int32, window : Int32) -> Lattice raise AuditError {
+  let width = 2 * window + 1
+  if n + 1 > 8000000 / width {
+    raise LimitExceeded(
+      "traceback exceeds 8000000 slots, reduce window or clip length",
+    )
+  }
+  {
+    window,
+    width,
+    moves: FixedArray::make((n + 1) * width, 0),
+    prev: FixedArray::make(width, INF),
+    curr: FixedArray::make(width, INF),
+  }
+}
+
+///|
+fn Lattice::row(
+  self : Lattice,
+  a : Track,
+  b : Track,
+  i : Int32,
+  gap : Int32,
+) -> Unit {
+  let start = (i - self.window).max(0)
+  let end = (i + self.window).min(b.length())
+  for j = start; j <= end; j = j + 1 {
+    let k = j - i + self.window
+    if i == 0 && j == 0 {
+      self.curr[k] = 0
+      continue
+    }
+    let pair = if i > 0 && j > 0 {
+      self.prev[k] + pair_cost(a.samples[i - 1], b.samples[j - 1], gap)
+    } else {
+      INF
+    }
+    let drop = if i > 0 && k + 1 < self.width {
+      self.prev[k + 1] + gap
+    } else {
+      INF
+    }
+    let extra = if j > 0 && k > 0 { self.curr[k - 1] + gap } else { INF }
+    let best = pair.min(drop).min(extra)
+    self.curr[k] = best
+    let mut flags = 0
+    if pair == best {
+      flags = flags | DIAGONAL
+    }
+    if drop == best {
+      flags = flags | DELETE
+    }
+    if extra == best {
+      flags = flags | INSERT
+    }
+    self.moves[i * self.width + k] = flags.to_byte()
+  }
+  let saved = self.prev
+  self.prev = self.curr
+  self.curr = saved
+}
+
+///|
+/// On ties prefer leaving the latest extra or missing frame unmatched.
+/// A run of identical frames therefore retains its earliest correspondence.
+fn Lattice::traceback(
+  self : Lattice,
+  n : Int32,
+  m : Int32,
+) -> Alignment raise AuditError {
+  let steps = []
+  let mut i = n
+  let mut j = m
+  let mut ties = 0
+  let mut touched_band = false
+  while i > 0 || j > 0 {
+    let offset = j - i
+    if offset.abs() == self.window && self.window < n.max(m) {
+      touched_band = true
+    }
+    let flags = self.moves[i * self.width + offset + self.window].to_int()
+    if (flags & (flags - 1)) != 0 {
+      ties += 1
+    }
+    if (flags & INSERT) != 0 {
+      j -= 1
+      steps.push(Extra(j))
+    } else if (flags & DELETE) != 0 {
+      i -= 1
+      steps.push(Missing(i))
+    } else if (flags & DIAGONAL) != 0 {
+      i -= 1
+      j -= 1
+      steps.push(Pair(i, j))
+    } else {
+      raise InvalidState("unreachable traceback position \{i},\{j}")
+    }
+  }
+  steps.rev_in_place()
+  { steps, cost: self.prev[m - n + self.window], ties, touched_band, }
+}
+
+///|
+/// Globally align two non-empty clips of equal rational frame rate. The
+/// maximum absolute difference between consumed frame counts is window.
+/// A zero window requests direct frame-by-frame comparison. Gap cost is
+/// measured in the same units as four times mean luma error plus peak / 4.
+pub fn align(
+  reference : Track,
+  candidate : Track,
+  window~ : Int32 = 12,
+  gap~ : Int32 = 48,
+) -> Alignment raise AuditError {
+  let n = reference.length()
+  let m = candidate.length()
+  if n == 0 || m == 0 {
+    raise Incompatible("both tracks must contain at least one frame")
+  }
+  if reference.format.rate != candidate.format.rate {
+    raise Incompatible("frame rates differ, normalize the time bases first")
+  }
+  if window < 0 || window > 128 {
+    raise InvalidSetting("window must be in 0..128")
+  }
+  if gap < 1 || gap > 256 {
+    raise InvalidSetting("gap must be in 1..256")
+  }
+  if (n - m).abs() > window {
+    raise Incompatible("length difference exceeds window \{window}")
+  }
+  let lattice = Lattice::new(n, window.min(n.max(m)))
+  for i = 0; i <= n; i = i + 1 {
+    lattice.row(reference, candidate, i, gap)
+  }
+  lattice.traceback(n, m)
+}

@@ -6,6 +6,7 @@ pub suberror AuditError {
   InvalidSetting(String)
   LimitExceeded(String)
   InvalidState(String)
+  Incompatible(String)
 }
 
 ///|
@@ -19,6 +20,7 @@ pub impl Show for AuditError with fn output(self, logger) {
     InvalidSetting(reason) => ("option", reason)
     LimitExceeded(reason) => ("limit", reason)
     InvalidState(reason) => ("state", reason)
+    Incompatible(reason) => ("comparison", reason)
   }
   logger.write_string("\{category}: \{reason}")
 }
