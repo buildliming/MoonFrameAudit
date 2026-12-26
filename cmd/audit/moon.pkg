@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "shunge/moonframeaudit" @frames,
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

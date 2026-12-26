@@ -1,0 +1,5 @@
+import {
+  "shunge/moonframeaudit" @audit,
+}
+
+pkgtype(kind: "executable")
