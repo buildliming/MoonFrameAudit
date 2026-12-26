@@ -100,7 +100,7 @@ pub struct Report {
   candidate_frames : Int32
   settings : Settings
   counts : Counts
-  runs : Array[Run]
+  runs : ReadOnlyArray[Run]
   cost : Int32
   ties : Int32
   touched_band : Bool
@@ -277,7 +277,7 @@ pub fn audit(
     candidate_frames: j,
     settings,
     counts: { matched, changed, missing, inserted, repeated, },
-    runs,
+    runs: ReadOnlyArray::from_array(runs[:]),
     cost: alignment.cost,
     ties: alignment.ties,
     touched_band: alignment.touched_band,

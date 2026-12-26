@@ -27,7 +27,7 @@ pub struct Difference {
   peak : Int32
   changed_cells : Int32
   deltas : Bytes
-  regions : Array[Region]
+  regions : ReadOnlyArray[Region]
 }
 
 ///|
@@ -147,6 +147,6 @@ pub fn compare_frames(
     peak,
     changed_cells,
     deltas,
-    regions,
+    regions: ReadOnlyArray::from_array(regions[:]),
   }
 }
