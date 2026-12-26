@@ -1,0 +1,10 @@
+/_build/
+/target/
+/.work/
+/.mooncakes/
+/out/
+__pycache__/
+*.pyc
+*.y4m
+*.mp4
+.DS_Store
