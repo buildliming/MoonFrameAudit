@@ -1,6 +1,8 @@
 ///|
 let usage =
   #|Usage: moon run --target js cmd/audit -- REF.y4m CAND.y4m [options]
+  #|       moon run --target js cmd/audit -- --index REF.y4m REF.mfi
+  #|Either input can be a previously saved .mfi thumbnail index.
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
   #|  --gap N        Cost of an unmatched frame, 1..256 (48)
   #|  --mean N       Mean luma change threshold, 1..255 (6)
@@ -150,13 +152,28 @@ fn execute(opts : Options) -> Unit raise {
 }
 
 ///|
+fn dispatch(args : ArrayView[String]) -> Unit raise {
+  if args is ["--index", ..] {
+    guard args is [_, source, output] && output.has_suffix(".mfi") else {
+      raise Usage("expected --index INPUT.y4m OUTPUT.mfi")
+    }
+    let issue = save_index(output, read_track(source).index_bytes())
+    if !issue.is_empty() {
+      raise FileProblem(issue)
+    }
+    return
+  }
+  execute(parse(args))
+}
+
+///|
 fn main {
   let args = @env.args()[2:]
   if args is ["--help"] || args is ["-h"] {
     println(usage)
     return
   }
-  execute(parse(args)) catch {
+  dispatch(args) catch {
     Usage(message) => fail_with(message + "\n" + usage, 2)
     FileProblem(message) => fail_with(message, 1)
     error => fail_with(error.to_string(), 1)

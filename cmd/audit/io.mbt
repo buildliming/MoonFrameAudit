@@ -43,7 +43,44 @@ extern "js" fn fail_with(message : String, code : Int32) -> Unit =
   #| }
 
 ///|
+extern "js" fn save_index(path : String, bytes : Bytes) -> String =
+  #| (path, bytes) => {
+  #|   try {
+  #|     require("node:fs").writeFileSync(path, bytes, {flag: "wx"});
+  #|     return "";
+  #|   } catch (e) {
+  #|     return String(e.message);
+  #|   }
+  #| }
+
+///|
+fn open_index(path : String) -> @frames.Track raise CliError {
+  let buf = @buffer.Buffer()
+  let mut too_large = false
+  let issue = chunks(path, fn(chunk) {
+    if chunk.length() > @frames.INDEX_LIMIT - buf.length() {
+      too_large = true
+      return false
+    }
+    buf.write_bytesview(Bytes::from_array(chunk[:])[:])
+    true
+  })
+  if too_large {
+    raise FileProblem("index is too large")
+  }
+  if !issue.is_empty() {
+    raise FileProblem(issue)
+  }
+  @frames.read_index(buf.to_bytes()[:]) catch {
+    e => raise FileProblem("\{path}: \{e}")
+  }
+}
+
+///|
 fn read_track(path : String) -> @frames.Track raise CliError {
+  if path.has_suffix(".mfi") {
+    return open_index(path)
+  }
   let reader = @frames.Reader::new()
   let mut error = None
   let issue = chunks(path, fn(chunk) {

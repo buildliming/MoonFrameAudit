@@ -7,4 +7,5 @@ __pycache__/
 *.pyc
 *.y4m
 *.mp4
+*.mfi
 .DS_Store

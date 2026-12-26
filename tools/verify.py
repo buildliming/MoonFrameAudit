@@ -101,6 +101,15 @@ def cli_checks(folder, base, edited):
     report = json.loads(body)
     print("Known edits:", anomalies(report))
     verify_pair(report)
+    cache = folder / "reference.mfi"
+    run(["node", CLI, "--index", base, cache])
+    assert cache.stat().st_size == 32 + 192 * 90
+    assert audit(cache, edited, "--thumbnails") == body
+    run(["node", CLI, "--index", base, cache], code=1)
+    bad_index = folder / "bad.mfi"
+    bad_index.write_bytes(cache.read_bytes()[:-1])
+    audit(bad_index, edited, code=1)
+    print("Reused frame index produced a byte-identical report.")
     plain = audit(base, edited)
     assert b"reference_hex" not in plain
     rows = list(csv.DictReader(io.StringIO(audit(base, edited, "--issues-csv").decode())))

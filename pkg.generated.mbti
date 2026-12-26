@@ -8,6 +8,8 @@ import {
 // Values
 pub const COLS : Int32 = 16
 
+pub const INDEX_LIMIT : Int32 = 19200032
+
 pub const ROWS : Int32 = 12
 
 pub fn align(Track, Track, window? : Int32, gap? : Int32) -> Alignment raise AuditError
@@ -17,6 +19,8 @@ pub fn audit(Track, Track, window? : Int32, gap? : Int32, mean? : Int32, cell? :
 pub fn compare_frames(Track, Int32, Track, Int32, cell? : Int32) -> Difference raise AuditError
 
 pub fn parse_header(BytesView) -> Header raise AuditError
+
+pub fn read_index(BytesView) -> Track raise AuditError
 
 pub fn read_y4m(BytesView) -> Track raise AuditError
 
@@ -86,6 +90,15 @@ pub struct Header {
   luma_bytes : Int32
   frame_bytes : Int32
 }
+
+pub struct IndexView {
+  format : Format
+  frames : Int32
+  // private fields
+}
+pub fn IndexView::open(BytesView) -> Self raise AuditError
+pub fn IndexView::slice(Self, Int32, Int32) -> Track raise AuditError
+pub fn IndexView::thumbnail(Self, Int32) -> BytesView?
 
 #derive(Eq)
 pub(all) enum Kind {
@@ -188,10 +201,12 @@ pub struct Track {
   format : Format
   // private fields
 }
+pub fn Track::index_bytes(Self) -> Bytes raise AuditError
 pub fn Track::length(Self) -> Int32
 pub fn Track::new(Format) -> Self
 pub fn Track::push_luma(Self, BytesView, stride? : Int32) -> Unit raise AuditError
 pub fn Track::push_rgba(Self, BytesView, stride? : Int32) -> Unit raise AuditError
+pub fn Track::slice(Self, Int32, Int32) -> Self raise AuditError
 pub fn Track::thumbnail(Self, Int32) -> Bytes?
 
 // Type aliases
