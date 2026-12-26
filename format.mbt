@@ -23,16 +23,20 @@ pub impl Show for AuditError with fn output(self, logger) {
 
 ///|
 /// Constant frame rate, normalized so that equivalent time bases compare equal.
+#derive(Eq)
 pub struct Rate {
-  numerator : Int
-  denominator : Int
-} derive(Eq)
+  numerator : Int32
+  denominator : Int32
+}
 
 ///|
 pub extend Rate with Eq::{equal, not_equal}
 
 ///|
-pub fn Rate::new(numerator : Int, denominator : Int) -> Rate raise AuditError {
+pub fn Rate::new(
+  numerator : Int32,
+  denominator : Int32,
+) -> Rate raise AuditError {
   if numerator <= 0 ||
     denominator <= 0 ||
     numerator > 1000000 ||
@@ -52,7 +56,7 @@ pub fn Rate::new(numerator : Int, denominator : Int) -> Rate raise AuditError {
 ///|
 /// Convert a boundary to milliseconds, rounded once. No per-frame drift.
 /// The product fits Int64 even for the largest nonnegative Int frame.
-pub fn Rate::milliseconds(self : Rate, frame : Int) -> Int64 raise AuditError {
+pub fn Rate::milliseconds(self : Rate, frame : Int32) -> Int64 raise AuditError {
   if frame < 0 {
     raise InvalidSetting("negative frame index")
   }
@@ -63,15 +67,15 @@ pub fn Rate::milliseconds(self : Rate, frame : Int) -> Int64 raise AuditError {
 ///|
 /// Input geometry for contiguous or strided 8-bit luma frames.
 pub struct Format {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   rate : Rate
 }
 
 ///|
 pub fn Format::new(
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   rate : Rate,
 ) -> Format raise AuditError {
   if width < 16 || height < 12 {
@@ -88,12 +92,12 @@ pub fn Format::new(
 pub struct Header {
   format : Format
   chroma : String
-  luma_bytes : Int
-  frame_bytes : Int
+  luma_bytes : Int32
+  frame_bytes : Int32
 }
 
 ///|
-fn decimal(text : StringView) -> Int raise AuditError {
+fn decimal(text : StringView) -> Int32 raise AuditError {
   if text.is_empty() {
     raise InvalidFormat("empty numeric field")
   }
@@ -120,10 +124,10 @@ fn parse_rate(text : StringView) -> Rate raise AuditError {
 
 ///|
 fn chroma_size(
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   mode : String,
-) -> Int raise AuditError {
+) -> Int32 raise AuditError {
   let half_width = (width + 1) / 2
   let half_height = (height + 1) / 2
   match mode {
