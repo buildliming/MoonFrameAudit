@@ -73,5 +73,6 @@ jobs:
           if (!$server.StartsWith("v$env:MOONBIT_INSTALL_VERSION ")) { throw "Unexpected language server $server" }
           moon check --deny-warn
           moon test --deny-warn
+          python -u tools/verify_editor.py
           moon test --target native --deny-warn
           moon run example --target native
