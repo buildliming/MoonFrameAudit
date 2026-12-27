@@ -6,7 +6,7 @@ pub const COLS : Int32 = 16
 pub const ROWS : Int32 = 12
 
 ///|
-const CELLS : Int32 = 192
+pub const CELLS : Int32 = COLS * ROWS
 
 ///|
 const MAX_FRAMES : Int32 = 100000
@@ -34,6 +34,13 @@ pub fn Track::length(self : Track) -> Int32 {
 /// Row-major 16 x 12 thumbnail of block means, or None outside the track.
 pub fn Track::thumbnail(self : Track, frame : Int32) -> Bytes? {
   self.samples.get(frame)
+}
+
+///|
+/// A read-only view of the currently indexed frames. Subsequent appends
+/// do not change the length of this view.
+pub fn Track::thumbnails(self : Track) -> ArrayView[Bytes] {
+  self.samples[:]
 }
 
 ///|

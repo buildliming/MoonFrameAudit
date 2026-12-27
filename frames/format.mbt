@@ -1,6 +1,6 @@
 ///|
 /// All errors caused by an input or a configurable limit are recoverable.
-pub suberror AuditError {
+pub(all) suberror AuditError {
   InvalidFormat(String)
   InvalidPlane(String)
   InvalidSetting(String)
@@ -82,7 +82,7 @@ pub fn Format::new(
   height : Int32,
   rate : Rate,
 ) -> Format raise AuditError {
-  if width < 16 || height < 12 {
+  if width < COLS || height < ROWS {
     raise InvalidPlane("need at least 16 x 12 pixels for the analysis grid")
   }
   if width > 16384 || height > 16384 || width * height > 33554432 {

@@ -107,12 +107,16 @@ pub struct Report {
 }
 
 ///|
-fn looks_repeated(clip : Track, index : Int32, tolerance : Int32) -> Bool {
+fn looks_repeated(
+  clip : ArrayView[Bytes],
+  index : Int32,
+  tolerance : Int32,
+) -> Bool {
   if index == 0 {
     return false
   }
-  let current = clip.samples[index]
-  let previous = clip.samples[index - 1]
+  let current = clip[index]
+  let previous = clip[index - 1]
   for k = 0; k < CELLS; k = k + 1 {
     if (current[k].to_int() - previous[k].to_int()).abs() > tolerance {
       return false
@@ -188,6 +192,8 @@ pub fn audit(
   }
   let settings = { window, gap, mean, cell, repeat, }
   let alignment = align(reference, candidate, window~, gap~)
+  let ref_frames = reference.thumbnails()
+  let cand_frames = candidate.thumbnails()
   let rate = reference.format.rate
   let runs = []
   let mut pending : Pending? = None
@@ -204,7 +210,7 @@ pub fn audit(
       Pair(x, y) => classify_pair(reference, candidate, x, y, settings)
       Missing(_) => (Missing, None)
       Extra(y) =>
-        if looks_repeated(candidate, y, repeat) {
+        if looks_repeated(cand_frames, y, repeat) {
           (Repeated, None)
         } else {
           (Inserted, None)
@@ -234,8 +240,8 @@ pub fn audit(
         ref_index: i,
         cand_index: j,
         difference: d,
-        reference: reference.samples[i],
-        candidate: candidate.samples[j],
+        reference: ref_frames[i],
+        candidate: cand_frames[j],
       })
     }
     match kind {

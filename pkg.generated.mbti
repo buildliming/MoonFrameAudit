@@ -3,39 +3,31 @@ package "shunge/moonframeaudit"
 
 import {
   "moonbitlang/core/json",
+  "shunge/moonframeaudit/frames",
 }
 
 // Values
+pub const CELLS : Int32 = 192
+
 pub const COLS : Int32 = 16
 
 pub const INDEX_LIMIT : Int32 = 19200032
 
 pub const ROWS : Int32 = 12
 
-pub fn align(Track, Track, window? : Int32, gap? : Int32) -> Alignment raise AuditError
+pub fn align(@frames.Track, @frames.Track, window? : Int32, gap? : Int32) -> Alignment raise @frames.AuditError
 
-pub fn audit(Track, Track, window? : Int32, gap? : Int32, mean? : Int32, cell? : Int32, repeat? : Int32) -> Report raise AuditError
+pub fn audit(@frames.Track, @frames.Track, window? : Int32, gap? : Int32, mean? : Int32, cell? : Int32, repeat? : Int32) -> Report raise @frames.AuditError
 
-pub fn compare_frames(Track, Int32, Track, Int32, cell? : Int32) -> Difference raise AuditError
+pub fn compare_frames(@frames.Track, Int32, @frames.Track, Int32, cell? : Int32) -> Difference raise @frames.AuditError
 
-pub fn parse_header(BytesView) -> Header raise AuditError
+pub fn parse_header(BytesView) -> @frames.Header raise @frames.AuditError
 
-pub fn read_index(BytesView) -> Track raise AuditError
+pub fn read_index(BytesView) -> @frames.Track raise @frames.AuditError
 
-pub fn read_y4m(BytesView) -> Track raise AuditError
+pub fn read_y4m(BytesView) -> @frames.Track raise @frames.AuditError
 
 // Errors
-pub suberror AuditError {
-  InvalidFormat(String)
-  InvalidPlane(String)
-  InvalidSetting(String)
-  LimitExceeded(String)
-  InvalidState(String)
-  Incompatible(String)
-}
-pub fn AuditError::output(Self, &Logger) -> Unit
-pub fn AuditError::to_string(Self) -> String
-pub impl Show for AuditError
 
 // Types and methods
 pub struct Alignment {
@@ -77,29 +69,6 @@ pub struct Evidence {
   candidate : Bytes
 }
 
-pub struct Format {
-  width : Int32
-  height : Int32
-  rate : Rate
-}
-pub fn Format::new(Int32, Int32, Rate) -> Self raise AuditError
-
-pub struct Header {
-  format : Format
-  chroma : String
-  luma_bytes : Int32
-  frame_bytes : Int32
-}
-
-pub struct IndexView {
-  format : Format
-  frames : Int32
-  // private fields
-}
-pub fn IndexView::open(BytesView) -> Self raise AuditError
-pub fn IndexView::slice(Self, Int32, Int32) -> Track raise AuditError
-pub fn IndexView::thumbnail(Self, Int32) -> BytesView?
-
 #derive(Eq)
 pub(all) enum Kind {
   Match
@@ -123,22 +92,6 @@ pub struct Projection {
   kind : Kind
 }
 
-#derive(Eq)
-pub struct Rate {
-  numerator : Int32
-  denominator : Int32
-}
-pub fn Rate::equal(Self, Self) -> Bool
-pub fn Rate::milliseconds(Self, Int32) -> Int64 raise AuditError
-pub fn Rate::new(Int32, Int32) -> Self raise AuditError
-pub fn Rate::not_equal(Self, Self) -> Bool
-
-type Reader
-pub fn Reader::feed(Self, BytesView) -> Unit raise AuditError
-pub fn Reader::finish(Self) -> Track raise AuditError
-pub fn Reader::header(Self) -> Header?
-pub fn Reader::new() -> Self
-
 pub struct Region {
   grid : Box
   reference : Box
@@ -148,8 +101,8 @@ pub struct Region {
 }
 
 pub struct Report {
-  reference : Format
-  candidate : Format
+  reference : @frames.Format
+  candidate : @frames.Format
   reference_frames : Int32
   candidate_frames : Int32
   settings : Settings
@@ -162,7 +115,7 @@ pub struct Report {
 pub fn Report::csv(Self, issues_only? : Bool) -> String
 pub fn Report::json(Self, thumbnails? : Bool) -> @json.Json
 pub fn Report::locate(Self, Side, Int32) -> Location?
-pub fn Report::project(Self, Side, Int32, Int32) -> Array[Projection] raise AuditError
+pub fn Report::project(Self, Side, Int32, Int32) -> Array[Projection] raise @frames.AuditError
 
 pub struct Run {
   kind : Kind
@@ -197,18 +150,19 @@ pub(all) enum Step {
   Extra(Int32)
 }
 
-pub struct Track {
-  format : Format
-  // private fields
-}
-pub fn Track::index_bytes(Self) -> Bytes raise AuditError
-pub fn Track::length(Self) -> Int32
-pub fn Track::new(Format) -> Self
-pub fn Track::push_luma(Self, BytesView, stride? : Int32) -> Unit raise AuditError
-pub fn Track::push_rgba(Self, BytesView, stride? : Int32) -> Unit raise AuditError
-pub fn Track::slice(Self, Int32, Int32) -> Self raise AuditError
-pub fn Track::thumbnail(Self, Int32) -> Bytes?
-
 // Type aliases
+pub using @frames {type AuditError}
+
+pub using @frames {type Format}
+
+pub using @frames {type Header}
+
+pub using @frames {type IndexView}
+
+pub using @frames {type Rate}
+
+pub using @frames {type Reader}
+
+pub using @frames {type Track}
 
 // Traits

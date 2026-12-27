@@ -23,6 +23,19 @@ test "row padding is ignored, including absent padding after the final row" {
 }
 
 ///|
+test "frame views retain their original extent when the source grows" {
+  let clip = track(16, 12)
+  let first = Bytes::make(@moonframeaudit.CELLS, 40)
+  clip.push_luma(first[:])
+  let frames = clip.thumbnails()
+  clip.push_luma(Bytes::make(@moonframeaudit.CELLS, 90)[:])
+  assert_eq(frames.length(), 1)
+  assert_eq(frames[0], first)
+  assert_eq(clip.thumbnails().length(), 2)
+  assert_eq(clip.thumbnails()[1][0].to_int(), 90)
+}
+
+///|
 test "last cell contains the bottom-right remainder on odd dimensions" {
   let clip = track(17, 13)
   let src = Bytes::makei(221, fn(i) { if i == 220 { 255 } else { 0 } })

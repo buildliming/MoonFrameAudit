@@ -5,7 +5,7 @@ const INDEX_HEADER : Int32 = 32
 
 ///|
 /// The maximum index size is known before reading any untrusted bytes.
-pub const INDEX_LIMIT : Int32 = 19200032
+pub const INDEX_LIMIT : Int32 = INDEX_HEADER + MAX_FRAMES * CELLS
 
 ///|
 fn read_le(bytes : BytesView, offset : Int32) -> Int32 {

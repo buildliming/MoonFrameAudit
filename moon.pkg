@@ -1,6 +1,5 @@
 import {
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/json",
-  "moonbitlang/core/buffer",
-  "moonbitlang/core/encoding/utf8",
+  "shunge/moonframeaudit/frames",
 }

@@ -79,8 +79,8 @@ fn Lattice::new(n : Int32, window : Int32) -> Lattice raise AuditError {
 ///|
 fn Lattice::row(
   self : Lattice,
-  a : Track,
-  b : Track,
+  a : ArrayView[Bytes],
+  b : ArrayView[Bytes],
   i : Int32,
   gap : Int32,
 ) -> Unit {
@@ -93,7 +93,7 @@ fn Lattice::row(
       continue
     }
     let pair = if i > 0 && j > 0 {
-      self.prev[k] + pair_cost(a.samples[i - 1], b.samples[j - 1], gap)
+      self.prev[k] + pair_cost(a[i - 1], b[j - 1], gap)
     } else {
       INF
     }
@@ -191,8 +191,10 @@ pub fn align(
     raise Incompatible("length difference exceeds window \{window}")
   }
   let lattice = Lattice::new(n, window.min(n.max(m)))
+  let a = reference.thumbnails()
+  let b = candidate.thumbnails()
   for i = 0; i <= n; i = i + 1 {
-    lattice.row(reference, candidate, i, gap)
+    lattice.row(a, b, i, gap)
   }
   lattice.traceback(n, m)
 }
