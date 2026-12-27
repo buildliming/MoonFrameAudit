@@ -12,12 +12,13 @@ concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
+
 jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
     steps:
       - uses: actions/checkout@v6
         with:
@@ -47,3 +48,30 @@ jobs:
           moon build --target js --release --deny-warn
           python3 tools/verify.py
           moon package
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Install the same toolchain used by the editor
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "install-moon.ps1"
+          Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile $installer -MaximumRetryCount 3
+          & $installer
+          Join-Path $HOME '.moon\bin' | Out-File -Append $env:GITHUB_PATH
+      - name: Check the default commands and Windows Native
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          moon version --all
+          $server = moon-lsp --version
+          if (!$server.StartsWith("v$env:MOONBIT_INSTALL_VERSION ")) { throw "Unexpected language server $server" }
+          moon check --deny-warn
+          moon test --deny-warn
+          moon test --target native --deny-warn
+          moon run example --target native
