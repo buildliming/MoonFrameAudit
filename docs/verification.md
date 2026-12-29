@@ -1,86 +1,88 @@
-# 验证记录
+# MoonFrameAudit 0.2.0 验证记录
 
-2026-12-27 复测。编译器和语言服务器均为 MoonBit 1.0.0-rc3+59b6157b9，模块版本为 0.1.0。
+2026-12-29 使用 MoonBit 1.0.0-rc3+59b6157b9。参见 [Windows 与 Ubuntu 运行日志](https://github.com/buildliming/MoonFrameAudit/actions/runs/52552795300)、[后续 CI](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml?query=branch%3Adefault)、[0.1.0 记录](verification-0.1.0.md)。
 
-## 已验证环境
+## 实拍素材与人工注入
 
-| 位置 | 检查 | 结果 |
+[筛选程序](../tools/corpus.py)遍历 [Xiph 测试库](https://media.xiph.org/video/derf/)表格，纳入标注 300 帧、链接为普通彩色 QCIF、没有额外版权或登录提示的全部条目。使用[固定输入清单](corpus.json)校验 SHA-256。保留筛选结果中的所有文件，原片仅缓存于本地。FFprobe 实际读到 8 段 176 × 144、30000/1001 fps 视频，共 2,551 帧。其中 silent 的目录帧数与解码帧数不符，按实际 451 帧完整核验。帧率采用流头，仅用于复现。
+
+[测试脚本](../tools/real_cases.py)在每片帧数的 1/5、2/5、3/5、4/5 处依次执行删除、重复、插入白帧和连续三帧局部覆盖。位置向下取整，整组使用相同规则。每种模式有 32 个事件。仅当类别、参考片和交付片的四个边界全部吻合，才算精确命中。偏一帧也计作未精确命中。
+
+| 输入和模式 | 精确命中 | 报出事件数 | 整片完全吻合 |
+| --- | ---: | ---: | ---: |
+| 原始编辑片，默认 | 28/32 | 28 | 6/8 |
+| 原始编辑片，精确网格 | 32/32 | 32 | 8/8 |
+| 编辑后 H.264 CRF 23，默认 | 24/32 | 26 | 3/8 |
+
+| 片源 | 帧数 | 默认命中 | 精确网格命中 | 转码命中 | 无编辑转码 Y PSNR（dB） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| akiyo | 300 | 2 | 4 | 2 | 41.69 |
+| coastguard | 300 | 4 | 4 | 4 | 35.02 |
+| container | 300 | 2 | 4 | 2 | 38.36 |
+| foreman | 300 | 4 | 4 | 4 | 36.96 |
+| hall_monitor | 300 | 4 | 4 | 2 | 38.95 |
+| mother_daughter | 300 | 4 | 4 | 3 | 40.11 |
+| news | 300 | 4 | 4 | 3 | 38.74 |
+| silent | 451 | 4 | 4 | 4 | 38.64 |
+
+[第一轮结果](real-baseline.json)保留了低运动片段的漏检。观察到此问题后增加了无损模式，并在完全相同的素材上复验。未对单片调整参数。[完整结果](real-results.json)记录全部期望、输出、同分次数、转码指标和失败清单。此集合参与开发，数字只能描述这组回归用例。它不代表对真实故障频率或未知视频检出率的估计。
+
+- 默认模式在 akiyo 和 container 上漏掉了成对的缺帧和重复帧。转码后 hall_monitor 也出现同类漏检，mother_daughter 和 news 各有一个事件偏移一帧。没有人工编辑、只转码的对照组共报出 0 个事件。
+- 每段实拍片均独立注入黑屏、停帧和白屏，验证区间覆盖与去重。自然画面的异常没有人工标注。只改变一个 Cb 样本时，像素指标能定位该帧，亮度网格未报变化。
+- 使用 NumPy 独立计算 Y、Cb、Cr 的逐像素误差、最差帧、PSNR 和中心化的分块 SSIM，对照全部 24 组通道结果。脚本校验所有输入的索引复用及不等长拒绝行为。
+- 为每个原始帧生成一条带原帧号的字幕。独立按编辑位置计算目标时刻，逐字节对比迁移输出和删除记录，共检查 2,551 条。字幕由程序生成。
+- 本地环境采用 ffmpeg version 9.0.2-full_build-www.gyan.dev、Node.js v24.15.0 和 NumPy 2.3.5。有损定位数据单独记录，编码器版本可能影响结果。
+
+## 自动检查与边界
+
+[Mooncakes](https://mooncakes.io/docs/shunge/moonframeaudit) 于 2026-12-29 发布 0.2.0。发布前，将 Git 源码解包到仓库外，生成的 79 个包内文件与待发布内容逐字节一致。曾在被忽略的 `.work` 内嵌套打包得到 0 个文件，该试验包未发布。发布后使用 `moon view shunge/moonframeaudit@0.2.0` 核对注册表，并在没有本地依赖的临时项目运行 `moon add shunge/moonframeaudit@0.2.0`。四后端静态检查及 JS、Wasm GC 九包调用示例通过。
+
+| 环境 | 项目 | 结果 |
 | --- | --- | --- |
-| Windows 本地 | `moon fmt --check`、`moon check --deny-warn`、`moon check --target all --deny-warn`、`moon build --deny-warn` | 通过，默认检查输出 0 条诊断 |
-| Windows 本地 | 默认 JS、Wasm、Wasm GC 分别运行 `moon test` | 各 31 项通过 |
-| Windows 本地 | 语言服务器同时打开 23 个源文件 | 5 个包分别报告并清除了测试错误 |
-| Windows 本地 | Native 编译 | 本机仅有 MinGW 8.1，缺少 MSVC，未计入本机通过项 |
-| [GitHub Actions，Windows](https://github.com/buildliming/MoonFrameAudit/actions/runs/52119447162) | 提交 `60e5701`，使用 MSVC | JS、Native 各 31 项通过，语言服务器检查和原生示例通过 |
-| [GitHub Actions，Ubuntu](https://github.com/buildliming/MoonFrameAudit/actions/runs/52119447162) | 提交 `60e5701` | Native、JS、Wasm、Wasm GC 各 31 项通过。FFmpeg 对照、接口检查和打包通过 |
-| Windows 本地 | `moon package --frozen` 后在独立目录解压 | 四后端静态检查、JS 与 Wasm GC 各 31 项、五帧示例和 JS 入口四段 CSV 均通过 |
-| Windows 本地，12 月 26 日 | Chrome 桌面 1200 像素及移动视口 390 像素 | 检查默认示例、区间切换、筛选、载入 JSON、错误提示与页面宽度。见[桌面预览](review.png) |
+| Windows 本机 | 格式、默认与四后端静态检查、打包解压、外部模块接入 | 通过。默认严格检查输出 0 条诊断 |
+| Windows 本机 | JS、Wasm、Wasm GC | 每个后端 60 项通过。本机缺少 MSVC |
+| Windows CI | 默认 JS、MSVC Native、原生示例 | 两个后端各 60 项通过 |
+| Ubuntu CI | Native、Wasm、Wasm GC、JS、FFmpeg、NumPy、安装包和独立消费项目 | 四后端各 60 项通过，实拍分析和独立接入通过 |
+| 本地与 Windows CI | 语言服务器一次打开 51 个文件，在 12 个包注入并撤销内存错误 | 每包均报告并清除了对应诊断 |
 
-CI 固定 SDK 并在每次推送时执行。可在 [default 分支工作流](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml?query=branch%3Adefault)查看后续提交的结果。
+[短序列穷举](../tests/oracle_test.mbt)覆盖 3,652 组组合。[跨版本映射测试](../timeline/timeline_test.mbt)遍历 1,024 对编辑掩码。[时钟测试](../timing/timing_test.mbt)在两种跳帧速率下检查整日分钟边界。合成 FFmpeg 测试继续覆盖 CRF 18、灰度、420、422、444、损坏文件与输出防覆盖。算法与使用限制见[说明](algorithm.md)。
 
-## 工具链与编辑器回归
+## 手写实现
 
-初次在本机直接运行 `moon check --deny-warn --output-json` 时，用户环境的编译器为 0.10.14，语言服务器为 0.10.11。项目内独立 SDK 采用 RC3。旧工具链共报 141 条诊断，包括严格模式下按错误处理的警告。
+[统计脚本](../tools/count_core.py)计入 28 个库实现文件。排除命令行、转发接口、测试、示例、生成接口、空行和注释。纯符号行单列扣除后仍有 3,229 行。
 
-| 诊断码 | 数量 | 现象 |
-| --- | ---: | --- |
-| 4032 | 125 | 无法识别 `Int32` |
-| 0042 | 2 | 未知的 `#derive` 属性 |
-| 4018 | 5 | 无法找到派生的 `Eq` 实现 |
-| 4015 | 1 | 缺少 `BytesView::strip_suffix` |
-| 4085 | 1 | 无法识别 `capacity~` 参数 |
-| 0002 | 7 | 报告常量未使用 |
+| 包 | 文件 | 实现行 | 再去纯符号行 |
+| --- | ---: | ---: | ---: |
+| 根包 | 5 | 791 | 629 |
+| captions | 3 | 433 | 346 |
+| frames | 4 | 579 | 450 |
+| inspect | 2 | 400 | 323 |
+| metrics | 3 | 441 | 367 |
+| pixels | 3 | 354 | 283 |
+| timeline | 3 | 437 | 343 |
+| timing | 3 | 414 | 333 |
+| y4m | 2 | 201 | 155 |
+| 合计 | 28 | **4,050** | **3,229** |
 
-统一编译器、标准库和语言服务器后，上述六类诊断全部消失。保留了 `--deny-warn`。另在 Windows 上复现了多文件同时打开时 `moon-lsp` 启动 `moonc.exe` 失败。将帧输入和黑盒测试分别移入独立包，缩小单包编译请求。默认目标改为 JS，使检查包含仅支持 JS 的命令行包。
+## 复现
 
-[编辑器回归脚本](../tools/verify_editor.py)通过标准输入输出调用真实的 `moon-lsp`。它同时打开源码，依次在各包的内存缓冲区中引用一个未定义名称，确认收到错误后再撤销改动，并等待诊断清零。若语言服务器未响应，测试会超时失败。此检查覆盖语言服务协议，未模拟 VS Code 的窗口操作。
-
-## 算法与异常输入
-
-- [穷举对照](../tests/oracle_test.mbt)独立枚举长度 1 到 4 的二值亮度序列，全组合覆盖 3,652 组可行输入和窗口，核对最小代价、是否同分、每步坐标与终点守恒。
-- [分块读取](../tests/stream_test.mbt)覆盖所有二段切分点与逐字节输入、损坏尾部和错误后的终止行为。[索引测试](../tests/index_test.mbt)逐一截断前缀并注入错误字段。[帧输入测试](../tests/track_test.mbt)检查追加帧后既有缩略图视图的边界。
-- [空间区域](../tests/regions_test.mbt)、[时间段](../tests/report_test.mbt)、[双向映射](../tests/mapping_test.mbt)和[导出格式](../tests/export_test.mbt)分别检查相邻与对角连通、不同分辨率、空锚点、代表帧、CSV 列数和默认隐去缩略图。
-
-## FFmpeg 对照
-
-Windows 实测使用 FFmpeg 9.0.2、Node.js 24.15.0。由 [tools/verify.py](../tools/verify.py) 生成 testsrc2 参考片，320 × 180 像素、25 fps、90 帧。脚本在原始 YUV 数据上独立注入四处编辑，交付片为 91 帧。断言使用预先确定的期望区间。
-
-| 差异 | 参考片帧段 | 交付片帧段 | 交付片起点 |
-| --- | --- | --- | --- |
-| 缺帧 | [18, 19) | [18, 18) | 720 ms |
-| 重复 | [41, 41) | [40, 41) | 1,600 ms |
-| 插入 | [55, 55) | [55, 56) | 2,200 ms |
-| 局部变化 | [65, 68) | [66, 69) | 2,640 ms |
-
-原始交付片和经 H.264 CRF 18 编解码的交付片都得到上表结果，定位到 12 个变化格，范围为横向 [80, 160)、纵向 [45, 90)。参考片仅经同参数转码时，90 帧全部匹配。静止画面的重复位置存在一次同分选择。90 帧参考索引占 17,312 字节，复用该索引后与直接读取 Y4M 的报告逐字节一致。其他检查覆盖 mono、420、422、444、输出防覆盖、错误输入及自动化退出码。
-
-可在仓库根目录复现。需要 Python 3、启用 libx264 的 FFmpeg 和 Node.js。配置好原生编译器后，可额外运行 `moon test --target native --deny-warn`。
+使用带 libx264 的 FFmpeg、FFprobe、curl、Python 3.12 和 Node.js 24。下面的命令在仓库根目录执行。对原生后端另需可用的 C 编译器，Windows 使用 MSVC。
 
 ```sh
+moon fmt --check
 moon check --target all --deny-warn
 moon test --deny-warn
 moon test --target wasm --deny-warn
 moon test --target wasm-gc --deny-warn
 moon build --target js --release --deny-warn
-python tools/verify.py
 python tools/verify_editor.py
+python tools/verify.py
+python -m pip install numpy==2.3.5
+python tools/real_cases.py
 python tools/count_core.py
 moon package --frozen
+python tools/check_package.py
+python tools/check_install.py --archive
 ```
 
-## 核心代码与可追溯性
-
-[统计脚本](../tools/count_core.py)只计根包和 `frames/` 下九个手写实现文件，排除转发接口的 `input.mbt`、自动生成接口、测试、命令行、示例、运行记录和文档。去掉注释和空行后为 **1,298 行**，进一步去掉仅含符号的行后为 **1,020 行**。
-
-| 文件 | 去空行及注释 | 再去纯符号行 |
-| --- | ---: | ---: |
-| alignment.mbt | 161 | 130 |
-| export.mbt | 119 | 91 |
-| frames/format.mbt | 171 | 133 |
-| frames/index.mbt | 118 | 93 |
-| frames/stream.mbt | 169 | 128 |
-| frames/track.mbt | 96 | 77 |
-| mapping.mbt | 91 | 70 |
-| regions.mbt | 131 | 103 |
-| report.mbt | 242 | 195 |
-
-AI 参与了选题检索、MoonBit 实现、测试脚本和说明编写。可通过[公开提交](https://github.com/buildliming/MoonFrameAudit/commits/default/)、[算法说明](algorithm.md)、穷举校验与 FFmpeg 验证检查相关决定。未做大规模真实业务素材评估。合成测试结果不能用来推断任意素材的检出率。
+实拍运行默认写入 `out/real-results.json`。CI 上传结果 JSON，不上传片源。独立执行 `python tools/check_install.py` 会从 Mooncakes 安装精确版本，并运行九个库包的接入示例。此页由 [release_summary.py](../tools/release_summary.py) 根据已提交的证据生成。AI 参与设计、实现、测试和文档编写，未进行第三方业务验收。
