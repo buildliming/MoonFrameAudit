@@ -6,6 +6,7 @@ let usage =
   #|       moon run --target js cmd/audit -- --inspect INPUT.y4m
   #|Either input can be a previously saved .mfi thumbnail index.
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
+  #|  --exact-grid   Lossless grid edit distance, no threshold options
   #|  --gap N        Cost of an unmatched frame, 1..256 (48)
   #|  --mean N       Mean luma change threshold, 1..255 (6)
   #|  --cell N       Single-cell change threshold, 1..255 (24)
@@ -25,6 +26,7 @@ priv suberror CliError {
 
 ///|
 priv struct Options {
+  exact_grid : Bool
   reference : String
   candidate : String
   window : Int32
@@ -80,6 +82,7 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
     }
     seen[name] = true
     match name {
+      "--exact-grid" => ()
       "--csv" | "--issues-csv" => {
         if csv {
           raise Usage("choose one CSV mode")
@@ -107,11 +110,20 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
       _ => raise Usage("unknown option \{name}")
     }
   }
+  let exact_grid = seen.contains("--exact-grid")
+  if exact_grid {
+    for key in ["--mean", "--cell", "--repeat", "--gap"] {
+      if seen.contains(key) {
+        raise Usage("cannot combine --exact-grid with \{key}")
+      }
+    }
+  }
   if thumbnails && csv {
     raise Usage("thumbnails require JSON output")
   }
   {
     reference: args[0],
+    exact_grid,
     candidate: args[1],
     window,
     gap,
@@ -130,15 +142,19 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
 fn execute(opts : Options) -> Unit raise {
   let a = read_track(opts.reference)
   let b = read_track(opts.candidate)
-  let report = @frames.audit(
-    a,
-    b,
-    window=opts.window,
-    gap=opts.gap,
-    cell=opts.cell,
-    mean=opts.mean,
-    repeat=opts.repeat,
-  )
+  let report = if opts.exact_grid {
+    @frames.audit_grid(a, b, window=opts.window)
+  } else {
+    @frames.audit(
+      a,
+      b,
+      window=opts.window,
+      gap=opts.gap,
+      cell=opts.cell,
+      mean=opts.mean,
+      repeat=opts.repeat,
+    )
+  }
   let text = if opts.csv {
     report.csv(issues_only=opts.issues_only)
   } else {

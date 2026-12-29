@@ -83,6 +83,7 @@ pub fn Counts::issues(self : Counts) -> Int32 {
 ///|
 /// Configuration snapshot for repeatable reports.
 pub struct Settings {
+  exact_grid : Bool
   window : Int32
   gap : Int32
   mean : Int32
@@ -190,8 +191,49 @@ pub fn audit(
   if mean < 1 || mean > 255 || repeat < 0 || repeat > 255 {
     raise InvalidSetting("mean must be in 1..255 and repeat in 0..255")
   }
-  let settings = { window, gap, mean, cell, repeat, }
-  let alignment = align(reference, candidate, window~, gap~)
+  build_report(reference, candidate, {
+    window,
+    gap,
+    mean,
+    cell,
+    repeat,
+    exact_grid: false,
+  })
+}
+
+///|
+/// Lossless comparison of grid sequences with unit insertion,
+/// deletion and substitution costs. A changed cell of any magnitude
+/// is reported. Equal grid means need not imply equal raw frames.
+pub fn audit_grid(
+  reference : Track,
+  candidate : Track,
+  window~ : Int32 = 12,
+) -> Report raise AuditError {
+  build_report(reference, candidate, {
+    window,
+    gap: 1,
+    mean: 1,
+    cell: 1,
+    repeat: 0,
+    exact_grid: true,
+  })
+}
+
+///|
+fn build_report(
+  reference : Track,
+  candidate : Track,
+  settings : Settings,
+) -> Report raise AuditError {
+  let repeat = settings.repeat
+  let alignment = align(
+    reference,
+    candidate,
+    window=settings.window,
+    gap=settings.gap,
+    exact_grid=settings.exact_grid,
+  )
   let ref_frames = reference.thumbnails()
   let cand_frames = candidate.thumbnails()
   let rate = reference.format.rate

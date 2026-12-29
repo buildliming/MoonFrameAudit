@@ -15,9 +15,11 @@ pub const INDEX_LIMIT : Int32 = 19200032
 
 pub const ROWS : Int32 = 12
 
-pub fn align(@frames.Track, @frames.Track, window? : Int32, gap? : Int32) -> Alignment raise @frames.AuditError
+pub fn align(@frames.Track, @frames.Track, window? : Int32, gap? : Int32, exact_grid? : Bool) -> Alignment raise @frames.AuditError
 
 pub fn audit(@frames.Track, @frames.Track, window? : Int32, gap? : Int32, mean? : Int32, cell? : Int32, repeat? : Int32) -> Report raise @frames.AuditError
+
+pub fn audit_grid(@frames.Track, @frames.Track, window? : Int32) -> Report raise @frames.AuditError
 
 pub fn compare_frames(@frames.Track, Int32, @frames.Track, Int32, cell? : Int32) -> Difference raise @frames.AuditError
 
@@ -125,6 +127,7 @@ pub struct Run {
 }
 
 pub struct Settings {
+  exact_grid : Bool
   window : Int32
   gap : Int32
   mean : Int32

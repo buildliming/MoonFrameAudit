@@ -81,6 +81,7 @@ pub fn Report::json(self : Report, thumbnails~ : Bool = false) -> Json {
     "candidate": format_json(self.candidate, self.candidate_frames),
     "grid": @json.to_json([COLS, ROWS]),
     "settings": {
+      "exact_grid": Json::boolean(cfg.exact_grid),
       "window": @json.to_json(cfg.window),
       "gap": @json.to_json(cfg.gap),
       "cell": @json.to_json(cfg.cell),

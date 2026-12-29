@@ -179,8 +179,9 @@ def evaluate(src, folder):
     audit("--metrics", src, edited, code=1)
     assert audit(src, edited) == audit(cache, edited)
     out["expected"] = expected
-    for mode, video in (("raw", edited), ("transcoded", transcode(edited))):
-        report = json.loads(audit(cache, video))
+    for mode, video, flags in (("raw", edited, ()), ("lossless_grid", edited, ("--exact-grid",)),
+                               ("transcoded", transcode(edited), ())):
+        report = json.loads(audit(cache, video, *flags))
         assert report["reference"]["frames"] == count
         assert report["candidate"]["frames"] == count + 1
         observed = anomalies(report)
@@ -211,7 +212,7 @@ def main():
     totals = {"sources": len(sources), "completed": len(rows), "frames": sum(r["frames"] for r in rows),
               "expected_per_mode": len(rows)*4,
               "transcode_only_alerts": sum(len(r["unmodified_transcode_alerts"]) for r in rows)}
-    for mode in ("raw", "transcoded"):
+    for mode in ("raw", "lossless_grid", "transcoded"):
         totals[mode] = {k: sum(row[mode][k] for row in rows) for k in ("exact", "hits", "alerts")}
     report = {"ffmpeg": run(["ffmpeg", "-version"]).decode().splitlines()[0],
               "node": run(["node", "-v"]).decode().strip(), "numpy": np.__version__,
@@ -223,8 +224,12 @@ def main():
         raise SystemExit("Incomplete cohort, see failures")
     # Re-encoded localization is descriptive. Encoder versions differ.
     # Lossless edit script regression is checked against all pinned sources.
-    if totals["raw"]["exact"] != len(sources):
+    if totals["lossless_grid"]["exact"] != len(sources):
         raise SystemExit("Uncompressed edit localization regression, see results")
+    baseline = json.loads((ROOT/"docs"/"real-baseline.json").read_text(encoding="utf-8"))
+    for current, previous in zip(rows, baseline["results"], strict=True):
+        if current["sha256"] != previous["sha256"] or current["raw"]["hits"] < previous["raw"]["hits"]:
+            raise SystemExit("Default mode regression or cohort mismatch")
 
 
 if __name__ == "__main__":

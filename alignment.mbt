@@ -83,6 +83,7 @@ fn Lattice::row(
   b : ArrayView[Bytes],
   i : Int32,
   gap : Int32,
+  exact_grid : Bool,
 ) -> Unit {
   let start = (i - self.window).max(0)
   let end = (i + self.window).min(b.length())
@@ -93,7 +94,16 @@ fn Lattice::row(
       continue
     }
     let pair = if i > 0 && j > 0 {
-      self.prev[k] + pair_cost(a[i - 1], b[j - 1], gap)
+      let cost = if exact_grid {
+        if a[i - 1] == b[j - 1] {
+          0
+        } else {
+          gap
+        }
+      } else {
+        pair_cost(a[i - 1], b[j - 1], gap)
+      }
+      self.prev[k] + cost
     } else {
       INF
     }
@@ -167,11 +177,14 @@ fn Lattice::traceback(
 /// maximum absolute difference between consumed frame counts is window.
 /// A zero window requests direct frame-by-frame comparison. Gap cost is
 /// measured in the same units as four times mean luma error plus peak / 4.
+/// With exact_grid, each unequal grid costs one gap irrespective of
+/// amplitude. This is banded edit distance for lossless material.
 pub fn align(
   reference : Track,
   candidate : Track,
   window~ : Int32 = 12,
   gap~ : Int32 = 48,
+  exact_grid~ : Bool = false,
 ) -> Alignment raise AuditError {
   let n = reference.length()
   let m = candidate.length()
@@ -194,7 +207,7 @@ pub fn align(
   let a = reference.thumbnails()
   let b = candidate.thumbnails()
   for i = 0; i <= n; i = i + 1 {
-    lattice.row(a, b, i, gap)
+    lattice.row(a, b, i, gap, exact_grid)
   }
   lattice.traceback(n, m)
 }
