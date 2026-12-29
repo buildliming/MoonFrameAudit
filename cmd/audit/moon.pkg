@@ -4,6 +4,7 @@ import {
   "moonbitlang/core/string",
   "shunge/moonframeaudit" @frames,
   "shunge/moonframeaudit/metrics",
+  "shunge/moonframeaudit/inspect",
   "shunge/moonframeaudit/y4m",
 }
 

@@ -1,0 +1,83 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/inspect"
+
+import {
+  "moonbitlang/core/json",
+  "shunge/moonframeaudit/frames",
+}
+
+// Values
+pub fn scan(@frames.Track, policy? : Policy) -> Scan raise @frames.AuditError
+
+// Errors
+
+// Types and methods
+type Detector
+pub fn Detector::finish(Self) -> Scan raise @frames.AuditError
+pub fn Detector::new(@frames.Rate, policy? : Policy) -> Self raise @frames.AuditError
+pub fn Detector::push(Self, Bytes) -> Observation raise @frames.AuditError
+
+pub struct Finding {
+  kind : Kind
+  start : Int32
+  end : Int32
+  start_ms : Int64
+  end_ms : Int64
+}
+
+#derive(Eq)
+pub(all) enum Kind {
+  Black
+  White
+  Flat
+  Freeze
+  Jump
+  Flash
+}
+pub fn Kind::equal(Self, Self) -> Bool
+pub fn Kind::label(Self) -> String
+pub fn Kind::not_equal(Self, Self) -> Bool
+
+pub struct Observation {
+  number : Int32
+  mean_x100 : Int32
+  minimum : Int32
+  maximum : Int32
+  movement_x100 : Int32?
+  solid : Kind?
+}
+
+pub struct Policy {
+  black : Int32
+  white : Int32
+  coverage : Int32
+  flat_range : Int32
+  freeze_delta : Int32
+  min_hold : Int32
+  min_solid : Int32
+  jump_mean : Int32
+  return_mean : Int32
+}
+pub fn Policy::new(black? : Int32, white? : Int32, coverage? : Int32, flat_range? : Int32, freeze_delta? : Int32, min_hold? : Int32, min_solid? : Int32, jump_mean? : Int32, return_mean? : Int32) -> Self raise @frames.AuditError
+
+pub struct Scan {
+  frames : Int32
+  rate : @frames.Rate
+  policy : Policy
+  findings : ReadOnlyArray[Finding]
+  darkest : Observation
+  brightest : Observation
+  largest_jump : Observation?
+  mean_x100 : Int32
+  flagged_frames : Int32
+}
+pub fn Scan::json(Self) -> @json.Json
+
+// Type aliases
+pub using @frames {type AuditError}
+
+pub using @frames {type Rate}
+
+pub using @frames {type Track}
+
+// Traits

@@ -3,6 +3,7 @@ let usage =
   #|Usage: moon run --target js cmd/audit -- REF.y4m CAND.y4m [options]
   #|       moon run --target js cmd/audit -- --index REF.y4m REF.mfi
   #|       moon run --target js cmd/audit -- --metrics REF.y4m CAND.y4m [--luma-only]
+  #|       moon run --target js cmd/audit -- --inspect INPUT.y4m
   #|Either input can be a previously saved .mfi thumbnail index.
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
   #|  --gap N        Cost of an unmatched frame, 1..256 (48)
@@ -154,6 +155,10 @@ fn execute(opts : Options) -> Unit raise {
 
 ///|
 fn dispatch(args : ArrayView[String]) -> Unit raise {
+  if args is ["--inspect", name] {
+    println(@inspect.scan(read_track(name)).json().stringify())
+    return
+  }
   if args is ["--metrics", ..] {
     match args {
       [_, a, b] => score_streams(a, b, false)
