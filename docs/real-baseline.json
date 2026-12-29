@@ -1,0 +1,1003 @@
+{
+  "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "node": "v24.15.0",
+  "numpy": "2.3.5",
+  "totals": {
+    "sources": 8,
+    "completed": 8,
+    "frames": 2551,
+    "expected_per_mode": 32,
+    "transcode_only_alerts": 0,
+    "raw": {
+      "exact": 6,
+      "hits": 28,
+      "alerts": 28
+    },
+    "transcoded": {
+      "exact": 3,
+      "hits": 24,
+      "alerts": 26
+    }
+  },
+  "results": [
+    {
+      "source": "akiyo_qcif.y4m",
+      "sha256": "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "33470225",
+          "psnr_db": 41.694181436312775,
+          "block_ssim": 0.9873477458028737
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "3309291",
+          "psnr_db": 45.7228182597334,
+          "block_ssim": 0.9876068520156381
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3308147",
+          "psnr_db": 45.72431984657787,
+          "block_ssim": 0.9858563516480005
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "ties": 0
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "ties": 0
+      }
+    },
+    {
+      "source": "coastguard_qcif.y4m",
+      "sha256": "94b615bcb5f89edc601b0e570a599ef584e066e647647b9b5d8b70fb8ebb0146",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "155700211",
+          "psnr_db": 35.017875743863115,
+          "block_ssim": 0.9520551083680313
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "4927627",
+          "psnr_db": 43.99378957977867,
+          "block_ssim": 0.9695515150496901
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3353370",
+          "psnr_db": 45.66535309447906,
+          "block_ssim": 0.9768457810834942
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      }
+    },
+    {
+      "source": "container_qcif.y4m",
+      "sha256": "dcb97fbd0a93d4f95eba39854d1f10fb757cd8acf9c2c06caeafa8884fc83a4b",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "72204196",
+          "psnr_db": 38.35514339053435,
+          "block_ssim": 0.9625117181896923
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "5429135",
+          "psnr_db": 43.57286143282144,
+          "block_ssim": 0.9783447698798204
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "5572100",
+          "psnr_db": 43.45997882257271,
+          "block_ssim": 0.9792615460281555
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "ties": 0
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "ties": 0
+      }
+    },
+    {
+      "source": "foreman_qcif.y4m",
+      "sha256": "9b37e95ae2d06b3b173d6130965f450009216084bae12b2025248814baf057af",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "99642859",
+          "psnr_db": 36.956305954712164,
+          "block_ssim": 0.9715077872431864
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "8218248",
+          "psnr_db": 41.77237541450215,
+          "block_ssim": 0.9562822895682783
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "6670744",
+          "psnr_db": 42.67842509911372,
+          "block_ssim": 0.9703507173454212
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      }
+    },
+    {
+      "source": "hall_monitor_qcif.y4m",
+      "sha256": "f19165140cde8b300cb6ea78c9250b3506665228f7519d843bfcff6269e83051",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "62984015",
+          "psnr_db": 38.94846433633305,
+          "block_ssim": 0.9798224503408471
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "10248779",
+          "psnr_db": 40.81344655864897,
+          "block_ssim": 0.9438366191762945
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "6367168",
+          "psnr_db": 42.88070475139094,
+          "block_ssim": 0.9570221777016182
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "ties": 0
+      }
+    },
+    {
+      "source": "mother_daughter_qcif.y4m",
+      "sha256": "6b5739ac7dab84a6bac282d3076697457cd6066ee3f786eea74976ced5403bc3",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "48255226",
+          "psnr_db": 40.10532421546511,
+          "block_ssim": 0.9782569858453231
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "4361818",
+          "psnr_db": 44.523492437985695,
+          "block_ssim": 0.9750177225234163
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3870559",
+          "psnr_db": 45.04243092255101,
+          "block_ssim": 0.9768241682728432
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            122,
+            122,
+            121,
+            122
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 3,
+        "alerts": 4,
+        "ties": 1
+      }
+    },
+    {
+      "source": "news_qcif.y4m",
+      "sha256": "98e4d83bc8db885eaf52eabeb5aa8c4f6d891c16037541970dce098753167ae4",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "66131680",
+          "psnr_db": 38.73667219896242,
+          "block_ssim": 0.9811404001974476
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "6590359",
+          "psnr_db": 42.73107711384955,
+          "block_ssim": 0.9776146699770806
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "5910569",
+          "psnr_db": 43.20387492515296,
+          "block_ssim": 0.9766953195351978
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            61,
+            62,
+            61,
+            61
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 3,
+        "alerts": 4,
+        "ties": 2
+      }
+    },
+    {
+      "source": "silent_qcif.y4m",
+      "sha256": "9e3105a642b912bd7a10f3ec2927852acf7e95bd4ee786ba331d7e233044e4e8",
+      "frames": 451,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "crf23": {
+        "y": {
+          "samples": 11430144,
+          "squared": "101755560",
+          "psnr_db": 38.635739139339506,
+          "block_ssim": 0.9785391881404975
+        },
+        "cb": {
+          "samples": 2857536,
+          "squared": "10263462",
+          "psnr_db": 42.57778192628695,
+          "block_ssim": 0.9680196937339394
+        },
+        "cr": {
+          "samples": 2857536,
+          "squared": "8468782",
+          "psnr_db": 43.4125111775174,
+          "block_ssim": 0.9699402656661115
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "expected": [
+        [
+          "missing",
+          90,
+          91,
+          90,
+          90
+        ],
+        [
+          "repeated",
+          181,
+          181,
+          180,
+          181
+        ],
+        [
+          "inserted",
+          270,
+          270,
+          270,
+          271
+        ],
+        [
+          "changed",
+          360,
+          363,
+          361,
+          364
+        ]
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            90,
+            91,
+            90,
+            90
+          ],
+          [
+            "repeated",
+            181,
+            181,
+            180,
+            181
+          ],
+          [
+            "inserted",
+            270,
+            270,
+            270,
+            271
+          ],
+          [
+            "changed",
+            360,
+            363,
+            361,
+            364
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            90,
+            91,
+            90,
+            90
+          ],
+          [
+            "repeated",
+            181,
+            181,
+            180,
+            181
+          ],
+          [
+            "inserted",
+            270,
+            270,
+            270,
+            271
+          ],
+          [
+            "changed",
+            360,
+            363,
+            361,
+            364
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "ties": 1
+      }
+    }
+  ],
+  "failures": []
+}

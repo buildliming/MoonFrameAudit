@@ -1,0 +1,38 @@
+{
+  "source": "https://media.xiph.org/video/derf/",
+  "catalog_sha256": "8889f0ed6d35c8d13cb45a37cdb8ce05e1bbb5f8ecb4077446f9127569addc9b",
+  "inputs": [
+    {
+      "path": "y4m/akiyo_qcif.y4m",
+      "sha256": "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e"
+    },
+    {
+      "path": "y4m/coastguard_qcif.y4m",
+      "sha256": "94b615bcb5f89edc601b0e570a599ef584e066e647647b9b5d8b70fb8ebb0146"
+    },
+    {
+      "path": "y4m/container_qcif.y4m",
+      "sha256": "dcb97fbd0a93d4f95eba39854d1f10fb757cd8acf9c2c06caeafa8884fc83a4b"
+    },
+    {
+      "path": "y4m/foreman_qcif.y4m",
+      "sha256": "9b37e95ae2d06b3b173d6130965f450009216084bae12b2025248814baf057af"
+    },
+    {
+      "path": "y4m/hall_monitor_qcif.y4m",
+      "sha256": "f19165140cde8b300cb6ea78c9250b3506665228f7519d843bfcff6269e83051"
+    },
+    {
+      "path": "y4m/mother_daughter_qcif.y4m",
+      "sha256": "6b5739ac7dab84a6bac282d3076697457cd6066ee3f786eea74976ced5403bc3"
+    },
+    {
+      "path": "y4m/news_qcif.y4m",
+      "sha256": "98e4d83bc8db885eaf52eabeb5aa8c4f6d891c16037541970dce098753167ae4"
+    },
+    {
+      "path": "y4m/silent_qcif.y4m",
+      "sha256": "9e3105a642b912bd7a10f3ec2927852acf7e95bd4ee786ba331d7e233044e4e8"
+    }
+  ]
+}
