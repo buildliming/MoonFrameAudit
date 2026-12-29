@@ -53,23 +53,7 @@ fn Reader::consume_line(self : Reader) -> Unit raise AuditError {
       self.phase = NeedFrame
     }
     NeedFrame => {
-      check_line(line)
-      let frame = self.track.unwrap().length()
-      if !line.equal(b"FRAME") && !line.has_prefix(b"FRAME ") {
-        raise InvalidFormat("expected FRAME marker at frame \{frame}")
-      }
-      if frame >= MAX_FRAMES {
-        raise LimitExceeded("more than \{MAX_FRAMES} frames in Y4M stream")
-      }
-      // Only metadata extensions are safe to ignore. Reject overrides
-      // that would change the layout or field order of a single frame.
-      if line.length() > 5 {
-        for token in @utf8.decode_lossy(line[6:]).split(" ") {
-          if !token.is_empty() && !token.has_prefix("X") {
-            raise InvalidFormat("unsupported tag \{token} at frame \{frame}")
-          }
-        }
-      }
+      check_frame_marker(line, self.track.unwrap().length())
       self.phase = ReadLuma
       self.offset = 0
     }
@@ -197,4 +181,31 @@ pub fn read_y4m(input : BytesView) -> Track raise AuditError {
   let reader = Reader::new()
   reader.feed(input)
   reader.finish()
+}
+
+///|
+/// Validate an ASCII frame marker without the line terminator.
+pub fn check_frame_marker(
+  line : BytesView,
+  frame : Int32,
+) -> Unit raise AuditError {
+  if frame < 0 {
+    raise InvalidSetting("negative frame index")
+  }
+  check_line(line)
+  if !line.equal(b"FRAME") && !line.has_prefix(b"FRAME ") {
+    raise InvalidFormat("expected FRAME marker at frame \{frame}")
+  }
+  if frame >= MAX_FRAMES {
+    raise LimitExceeded("more than \{MAX_FRAMES} frames in Y4M stream")
+  }
+  // Only metadata extensions are safe to ignore. Reject overrides
+  // that would change the layout or field order of a single frame.
+  if line.length() > 5 {
+    for token in @utf8.decode_lossy(line[6:]).split(" ") {
+      if !token.is_empty() && !token.has_prefix("X") {
+        raise InvalidFormat("unsupported tag \{token} at frame \{frame}")
+      }
+    }
+  }
 }

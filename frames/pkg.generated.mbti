@@ -10,6 +10,8 @@ pub const INDEX_LIMIT : Int32 = 19200032
 
 pub const ROWS : Int32 = 12
 
+pub fn check_frame_marker(BytesView, Int32) -> Unit raise AuditError
+
 pub fn parse_header(BytesView) -> Header raise AuditError
 
 pub fn read_index(BytesView) -> Track raise AuditError

@@ -1,0 +1,45 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/y4m"
+
+import {
+  "shunge/moonframeaudit/frames",
+  "shunge/moonframeaudit/pixels",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Cursor {
+  header : @frames.Header
+  // private fields
+}
+pub fn Cursor::from_bytes(Bytes) -> Self raise @frames.AuditError
+pub fn Cursor::index(Self) -> @frames.Track raise @frames.AuditError
+pub fn Cursor::next(Self) -> Frame? raise @frames.AuditError
+pub fn Cursor::open(() -> Bytes? raise @frames.AuditError) -> Self raise @frames.AuditError
+
+pub struct Frame {
+  number : Int32
+  y : @pixels.Plane
+  chroma : (@pixels.Plane, @pixels.Plane)?
+}
+
+pub struct Layout {
+  header : @frames.Header
+  preamble : Bytes
+}
+pub fn Layout::new(@frames.Format, chroma? : String) -> Self raise @frames.AuditError
+pub fn Layout::record(Self, @pixels.Plane, chroma? : (@pixels.Plane, @pixels.Plane)) -> Bytes raise @frames.AuditError
+
+// Type aliases
+pub using @frames {type AuditError}
+
+pub using @frames {type Format}
+
+pub using @frames {type Header}
+
+pub using @pixels {type Plane}
+
+// Traits
