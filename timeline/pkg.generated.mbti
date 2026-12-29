@@ -1,0 +1,78 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/timeline"
+
+import {
+  "moonbitlang/core/json",
+  "shunge/moonframeaudit",
+  "shunge/moonframeaudit/frames",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Bias {
+  Before
+  After
+}
+
+pub struct EditMap {
+  source_frames : Int32
+  target_frames : Int32
+  rate : @frames.Rate
+  links : ReadOnlyArray[Link]
+  paired : Int32
+  changed : Int32
+}
+pub fn EditMap::crop(Self, Int32, Int32, Int32, Int32) -> Self raise @frames.AuditError
+pub fn EditMap::edge(Self, Int32, Bias) -> Int32? raise @frames.AuditError
+pub fn EditMap::from_report(@moonframeaudit.Report) -> Self raise @frames.AuditError
+pub fn EditMap::gaps(Self) -> Array[Gap]
+pub fn EditMap::identity(@frames.Rate, Int32) -> Self raise @frames.AuditError
+pub fn EditMap::json(Self) -> @json.Json
+pub fn EditMap::locate(Self, Int32) -> Int32? raise @frames.AuditError
+pub fn EditMap::new(@frames.Rate, Int32, Int32, ArrayView[Link]) -> Self raise @frames.AuditError
+pub fn EditMap::paired_tracks(Self, @frames.Track, @frames.Track) -> (@frames.Track, @frames.Track) raise @frames.AuditError
+pub fn EditMap::parse(StringView) -> Self raise @frames.AuditError
+pub fn EditMap::reverse(Self) -> Self
+pub fn EditMap::select(Self, Int32, Int32) -> Selection raise @frames.AuditError
+pub fn EditMap::then_map(Self, Self) -> Self raise @frames.AuditError
+
+pub struct Gap {
+  source_start : Int32
+  source_end : Int32
+  target_start : Int32
+  target_end : Int32
+}
+
+pub struct Link {
+  source : Int32
+  target : Int32
+  length : Int32
+  changed : Bool
+}
+pub fn Link::new(Int32, Int32, Int32, changed? : Bool) -> Self raise @frames.AuditError
+
+pub struct Range {
+  start : Int32
+  end : Int32
+  changed : Bool
+}
+
+pub struct Selection {
+  start : Int32
+  end : Int32
+  removed : Int32
+  added_inside : Int32
+  changed : Int32
+  pieces : ReadOnlyArray[Link]
+}
+pub fn Selection::ranges(Self) -> Array[Range]
+
+// Type aliases
+pub using @frames {type AuditError}
+
+pub using @frames {type Rate}
+
+// Traits
