@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - name: Install pinned MoonBit SDK and FFmpeg
         run: |
           curl --retry 3 -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/moon.sh"
@@ -47,7 +50,24 @@ jobs:
           moon run example --target wasm-gc
           moon build --target js --release --deny-warn
           python3 tools/verify.py
-          moon package
+          moon package --frozen
+          python3 tools/check_package.py
+      - name: Cache verified media for the next run
+        uses: actions/cache@v4
+        with:
+          path: .work/real-v2/*.y4m
+          key: xiph-qcif-${{ hashFiles('docs/corpus.json') }}
+      - name: Compare every pinned real source with independent pixel calculations
+        run: |
+          python3 -m pip install --disable-pip-version-check numpy==2.3.5
+          python3 tools/real_cases.py
+      - name: Preserve measurements and mismatches
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-results
+          path: out/real-results.json
+          if-no-files-found: warn
 
   windows:
     runs-on: windows-latest
