@@ -75,6 +75,7 @@ pub struct Track {
   format : Format
   // private fields
 }
+pub fn Track::append_frame(Self, Self, Int32) -> Unit raise AuditError
 pub fn Track::index_bytes(Self) -> Bytes raise AuditError
 pub fn Track::length(Self) -> Int32
 pub fn Track::new(Format) -> Self

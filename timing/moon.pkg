@@ -1,0 +1,7 @@
+import {
+  "shunge/moonframeaudit/frames",
+}
+
+import {
+  "shunge/moonframeaudit/frames",
+} for "test"

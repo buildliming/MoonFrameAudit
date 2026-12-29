@@ -44,6 +44,27 @@ pub fn Track::thumbnails(self : Track) -> ArrayView[Bytes] {
 }
 
 ///|
+/// Reuse one already indexed frame. No pixels are expanded or resampled.
+/// The original geometry must match but the output rate may differ.
+pub fn Track::append_frame(
+  self : Track,
+  source : Track,
+  index : Int32,
+) -> Unit raise AuditError {
+  if self.length() >= MAX_FRAMES {
+    raise LimitExceeded("track is full")
+  }
+  if self.format.width != source.format.width ||
+    self.format.height != source.format.height {
+    raise Incompatible("cannot copy between different frame dimensions")
+  }
+  guard source.thumbnail(index) is Some(frame) else {
+    raise InvalidSetting("source frame outside track")
+  }
+  self.samples.push(frame)
+}
+
+///|
 /// Validate the last accessible byte without overflowing a strided offset.
 fn check_plane(
   format : Format,

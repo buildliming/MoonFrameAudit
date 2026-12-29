@@ -1,0 +1,78 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/timing"
+
+import {
+  "shunge/moonframeaudit/frames",
+}
+
+// Values
+pub fn boundary(@frames.Rate, Int64, Int32, rounding? : Rounding) -> Int32 raise @frames.AuditError
+
+pub fn frame_at_ms(@frames.Rate, Int64, rounding? : Rounding) -> Int32 raise @frames.AuditError
+
+pub fn rescale(Int64, Int32, Int32, rounding? : Rounding) -> Int64 raise @frames.AuditError
+
+pub fn ticks_at_frame(@frames.Rate, Int32, hz? : Int32, rounding? : Rounding) -> Int64 raise @frames.AuditError
+
+// Errors
+
+// Types and methods
+pub struct Cadence {
+  shortest : Int64
+  longest : Int64
+  early : Int32
+  late : Int32
+  worst_interval : Int32
+  worst_delta : Int64
+  worst_boundary : Int32
+  worst_phase : Int64
+  end_drift : Int64
+}
+
+pub(all) enum Rounding {
+  Down
+  Up
+  Nearest
+}
+
+pub struct Sampling {
+  source_frames : Int32
+  rate : @frames.Rate
+  indices : ReadOnlyArray[Int32]
+  omitted : Int32
+  repeated : Int32
+}
+pub fn Sampling::apply(Self, @frames.Track) -> @frames.Track raise @frames.AuditError
+
+pub struct Stamps {
+  hz : Int32
+  frames : Int32
+  start : Int64
+  end : Int64
+  // private fields
+}
+pub fn Stamps::cadence(Self, @frames.Rate, tolerance? : Int64) -> Cadence raise @frames.AuditError
+pub fn Stamps::constant(@frames.Rate, Int32, hz? : Int32) -> Self raise @frames.AuditError
+pub fn Stamps::duration(Self, Int32) -> Int64?
+pub fn Stamps::locate(Self, Int64) -> Int32?
+pub fn Stamps::new(Int32, ArrayView[Int64]) -> Self raise @frames.AuditError
+pub fn Stamps::schedule(Self, @frames.Rate) -> Sampling raise @frames.AuditError
+pub fn Stamps::tick(Self, Int32) -> Int64?
+
+pub struct Timecode {
+  rate : @frames.Rate
+  nominal : Int32
+  dropped : Int32
+  frames_per_day : Int32
+}
+pub fn Timecode::format(Self, Int32) -> String raise @frames.AuditError
+pub fn Timecode::new(@frames.Rate, drop? : Bool) -> Self raise @frames.AuditError
+pub fn Timecode::offset(Self, StringView, Int32, wrap? : Bool) -> String raise @frames.AuditError
+pub fn Timecode::parse(Self, StringView) -> Int32 raise @frames.AuditError
+
+// Type aliases
+pub using @frames {type AuditError}
+
+pub using @frames {type Rate}
+
+// Traits
