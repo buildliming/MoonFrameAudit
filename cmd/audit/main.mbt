@@ -4,7 +4,9 @@ let usage =
   #|       moon run --target js cmd/audit -- --index REF.y4m REF.mfi
   #|       moon run --target js cmd/audit -- --metrics REF.y4m CAND.y4m [--luma-only]
   #|       moon run --target js cmd/audit -- --inspect INPUT.y4m
-  #|Either input can be a previously saved .mfi thumbnail index.
+  #|       moon run --target js cmd/audit -- --retime MAP.json IN.srt OUT.srt
+  #|Audit and inspect also accept .mfi indexes. Metrics require raw Y4M.
+  #|  --map          Emit a reusable edit map instead of a visual report
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
   #|  --exact-grid   Lossless grid edit distance, no threshold options
   #|  --gap N        Cost of an unmatched frame, 1..256 (48)
@@ -26,6 +28,7 @@ priv suberror CliError {
 
 ///|
 priv struct Options {
+  edit_map : Bool
   exact_grid : Bool
   reference : String
   candidate : String
@@ -82,7 +85,7 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
     }
     seen[name] = true
     match name {
-      "--exact-grid" => ()
+      "--exact-grid" | "--map" => ()
       "--csv" | "--issues-csv" => {
         if csv {
           raise Usage("choose one CSV mode")
@@ -111,6 +114,10 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
     }
   }
   let exact_grid = seen.contains("--exact-grid")
+  let edit_map = seen.contains("--map")
+  if edit_map && (csv || thumbnails) {
+    raise Usage("--map cannot be combined with CSV or thumbnails")
+  }
   if exact_grid {
     for key in ["--mean", "--cell", "--repeat", "--gap"] {
       if seen.contains(key) {
@@ -123,6 +130,7 @@ fn parse(args : ArrayView[String]) -> Options raise CliError {
   }
   {
     reference: args[0],
+    edit_map,
     exact_grid,
     candidate: args[1],
     window,
@@ -155,7 +163,9 @@ fn execute(opts : Options) -> Unit raise {
       repeat=opts.repeat,
     )
   }
-  let text = if opts.csv {
+  let text = if opts.edit_map {
+    @timeline.EditMap::from_report(report).json().stringify() + "\n"
+  } else if opts.csv {
     report.csv(issues_only=opts.issues_only)
   } else {
     report.json(thumbnails=opts.thumbnails).stringify() + "\n"
@@ -171,6 +181,20 @@ fn execute(opts : Options) -> Unit raise {
 
 ///|
 fn dispatch(args : ArrayView[String]) -> Unit raise {
+  if args is ["--retime", ..] {
+    guard args is [_, map, source, output] && !output.is_empty() else {
+      raise Usage("expected --retime MAP.json IN.srt OUT.srt")
+    }
+    let edits = @timeline.EditMap::parse(read_text(map, 8000000)[:])
+    let cues = @captions.parse_srt(read_text(source, 12000000)[:])
+    let result = @captions.transfer(edits, cues[:])
+    let issue = emit(output, result.srt())
+    if !issue.is_empty() {
+      raise FileProblem(issue)
+    }
+    println(result.json().stringify())
+    return
+  }
   if args is ["--inspect", name] {
     println(@inspect.scan(read_track(name)).json().stringify())
     return

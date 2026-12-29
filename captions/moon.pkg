@@ -1,0 +1,11 @@
+import {
+  "shunge/moonframeaudit/frames",
+  "shunge/moonframeaudit/timing",
+  "shunge/moonframeaudit/timeline",
+  "moonbitlang/core/json",
+}
+
+import {
+  "shunge/moonframeaudit/timeline",
+  "shunge/moonframeaudit/frames",
+} for "test"

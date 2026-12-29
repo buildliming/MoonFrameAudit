@@ -132,6 +132,13 @@ def cli_checks(folder, base, edited):
     audit(base, edited, "--gap", "999999999999999999999", code=2)
     audit(base, edited, "--window", "1", "--window", "3", code=2)
     audit(base, edited, "--unknown", code=2)
+    audit(base, edited, "--exact-grid", "--mean", "3", code=2)
+    audit(base, edited, "--map", "--csv", code=2)
+    audit("--metrics", base, truncated, code=1)
+    audit("--metrics", "not-a-file.y4m", base, code=1)
+    audit("--inspect", truncated, code=1)
+    audit("--retime", base, edited, dest, code=1)
+    assert dest.read_bytes() == body
     print("CLI errors, CSV, clocks, geometry and no-overwrite checks passed.")
 
 
@@ -152,6 +159,11 @@ def codec_checks(folder, base, edited):
         path = folder / (pix_fmt + ".y4m")
         ffmpeg("-i", base, "-pix_fmt", pix_fmt, "-f", "yuv4mpegpipe", path)
         assert json.loads(audit(path, path))["counts"]["matched"] == 90
+        raw = json.loads(audit("--metrics", path, path))
+        assert raw["y"]["score"]["psnr_db"] is None
+        assert (raw["cb"] is None) == (pix_fmt == "gray")
+        audit("--metrics", base, path, code=1)
+        assert json.loads(audit("--metrics", base, path, "--luma-only"))["cb"] is None
     print("FFmpeg mono, 4:2:0, 4:2:2 and 4:4:4 reads passed.")
 
 

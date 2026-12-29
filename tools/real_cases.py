@@ -67,6 +67,37 @@ def altered(rows):
     return result, expected
 
 
+def srt_time(i):
+    # Absolute boundaries for the independently verified 30000/1001 rate.
+    ms = (i * 1001 * 1000 + 15000) // 30000
+    return f"00:00:{ms // 1000:02d},{ms % 1000:03d}"
+
+
+def check_captions(folder, src, edited, n):
+    # Give every original frame a distinct, one-frame caption. This
+    # oracle is derived from edit positions and not from the audit path.
+    cuts = folder / "edits.json"
+    captions = folder / "input.srt"
+    result = folder / "retimed.srt"
+    audit(src, edited, "--exact-grid", "--map", "--output", cuts)
+    a, b, c = (k*n//5 for k in (1, 2, 3))
+    records, expected = [], []
+    for i in range(n):
+        text = f"帧 {i}"
+        records.append(f"{i+1}\n{srt_time(i)} --> {srt_time(i+1)}\n{text}\n\n")
+        if i == a:
+            continue
+        j = i - int(i > a) + int(i > b) + int(i >= c)
+        expected.append(f"{len(expected)+1}\n{srt_time(j)} --> {srt_time(j+1)}\n{text}\n\n")
+    captions.write_bytes("".join(records).encode())
+    log = json.loads(audit("--retime", cuts, captions, result))
+    assert log["deleted"] == 1 and log["emitted"] == n - 1
+    assert log["decisions"][a]["outcome"] == "deleted"
+    assert result.read_bytes() == "".join(expected).encode("utf-8")
+    audit("--retime", cuts, captions, result, code=1)
+    return n
+
+
 def block_score(x, y):
     # Independent, vectorized reference using centered pixels, not raw moments.
     def tiles(z):
@@ -176,6 +207,7 @@ def evaluate(src, folder):
     out["unmodified_transcode_alerts"] = anomalies(json.loads(audit(cache, decoded)))
     changes, expected = altered(data)
     edited = write(folder/"edited.y4m", changes)
+    out["input_cues_checked"] = check_captions(folder, cache, edited, count)
     audit("--metrics", src, edited, code=1)
     assert audit(src, edited) == audit(cache, edited)
     out["expected"] = expected
@@ -210,6 +242,7 @@ def main():
             failures.append({"source": src.name, "error": traceback.format_exc()})
             print(failures[-1], flush=True)
     totals = {"sources": len(sources), "completed": len(rows), "frames": sum(r["frames"] for r in rows),
+              "input_cues_checked": sum(r["input_cues_checked"] for r in rows),
               "expected_per_mode": len(rows)*4,
               "transcode_only_alerts": sum(len(r["unmodified_transcode_alerts"]) for r in rows)}
     for mode in ("raw", "lossless_grid", "transcoded"):

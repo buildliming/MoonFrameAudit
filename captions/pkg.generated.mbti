@@ -1,0 +1,86 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/captions"
+
+import {
+  "moonbitlang/core/json",
+  "shunge/moonframeaudit/frames",
+  "shunge/moonframeaudit/timeline",
+}
+
+// Values
+pub fn check(ArrayView[Cue], min_duration? : Int64, min_gap? : Int64, end_ms? : Int64) -> Array[Warning] raise @frames.AuditError
+
+pub fn format_stamp(Int64) -> String raise @frames.AuditError
+
+pub fn parse_srt(StringView) -> Array[Cue] raise @frames.AuditError
+
+pub fn parse_stamp(StringView) -> Int64 raise @frames.AuditError
+
+pub fn transfer(@timeline.EditMap, ArrayView[Cue], strategy? : Strategy, snap? : Bool) -> Transfer raise @frames.AuditError
+
+pub fn write_srt(ArrayView[Cue]) -> String raise @frames.AuditError
+
+// Errors
+
+// Types and methods
+pub struct Cue {
+  start_ms : Int64
+  end_ms : Int64
+  text : String
+}
+pub fn Cue::new(Int64, Int64, String) -> Self raise @frames.AuditError
+
+pub struct Decision {
+  input : Int32
+  first_output : Int32
+  past_output : Int32
+  source_start : Int32
+  source_end : Int32
+  removed : Int32
+  added_inside : Int32
+  changed : Int32
+  outcome : Outcome
+}
+
+pub(all) enum Outcome {
+  Kept
+  Adjusted
+  Divided
+  Deleted
+  NeedsReview
+}
+pub fn Outcome::label(Self) -> String
+
+pub(all) enum Problem {
+  Unsorted
+  Overlap(Int32)
+  TooShort(Int64)
+  PastEnd(Int64)
+  NarrowGap(Int64)
+}
+
+pub(all) enum Strategy {
+  Split
+  Span
+  Intact
+}
+
+pub struct Transfer {
+  cues : ReadOnlyArray[Cue]
+  decisions : ReadOnlyArray[Decision]
+  dropped : Int32
+  split : Int32
+  review : Int32
+}
+pub fn Transfer::json(Self) -> @json.Json
+pub fn Transfer::srt(Self) -> String raise @frames.AuditError
+
+pub struct Warning {
+  cue : Int32
+  problem : Problem
+}
+
+// Type aliases
+pub using @frames {type AuditError}
+
+// Traits

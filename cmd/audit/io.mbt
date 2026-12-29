@@ -103,3 +103,26 @@ fn read_track(path : String) -> @frames.Track raise CliError {
     e => raise FileProblem("\{path}: \{e}")
   }
 }
+
+///|
+fn read_text(path : String, limit : Int32) -> String raise CliError {
+  let buf = @buffer.Buffer()
+  let mut too_large = false
+  let issue = chunks(path, fn(chunk) {
+    if chunk.length() > limit - buf.length() {
+      too_large = true
+      return false
+    }
+    buf.write_bytesview(Bytes::from_array(chunk[:])[:])
+    true
+  })
+  if too_large {
+    raise FileProblem("text file exceeds \{limit} bytes")
+  }
+  if !issue.is_empty() {
+    raise FileProblem(issue)
+  }
+  @utf8.decode(buf.to_bytes()[:], ignore_bom=true) catch {
+    _ => raise FileProblem("expected UTF-8 in \{path}")
+  }
+}

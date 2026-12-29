@@ -1,5 +1,8 @@
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "shunge/moonframeaudit/captions",
+  "shunge/moonframeaudit/timeline",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "shunge/moonframeaudit" @frames,

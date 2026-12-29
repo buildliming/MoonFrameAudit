@@ -6,6 +6,7 @@
     "sources": 8,
     "completed": 8,
     "frames": 2551,
+    "input_cues_checked": 2551,
     "expected_per_mode": 32,
     "transcode_only_alerts": 0,
     "raw": {
@@ -53,6 +54,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -192,6 +194,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -359,6 +362,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -498,6 +502,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -665,6 +670,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -818,6 +824,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -985,6 +992,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
       "expected": [
         [
           "missing",
@@ -1152,6 +1160,7 @@
         }
       },
       "unmodified_transcode_alerts": [],
+      "input_cues_checked": 451,
       "expected": [
         [
           "missing",
