@@ -6,6 +6,8 @@
 
 ## 与已有项目的关系
 
+以上为 0.1.0 的初始范围。0.2.0 在双片核验基础上加入原始色度平面的逐像素对照和基于画面对应表的字幕迁移。音频、压缩视频解码和剪辑工程管理仍由上游工具负责。
+
 在 [Mooncakes 模块索引](https://mooncakes.io/api/v0/modules) 当日返回的 4,828 条模块记录中，按名称、关键词、简介及仓库字段筛选 video、YUV、Y4M、FFmpeg、frame alignment、frame diff、temporal alignment、SSIM、视频、丢帧、重帧、逐帧、时序对齐等词，再对照邻近模块的公开说明。也核对了作者的 GitHub 仓库与此前项目申报书。
 
 | 相关工作 | 主要用途 | 本项目的分工 |

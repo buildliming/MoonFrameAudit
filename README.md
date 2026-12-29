@@ -1,16 +1,38 @@
 # MoonFrameAudit
 
-[![CI](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml/badge.svg)](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml) · [中文申报书](项目申报书.pdf) · [选题调研](docs/scope.md) · [算法与限制](docs/algorithm.md) · [验证记录](docs/verification.md) · [MIT](LICENSE)
+[![CI](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml/badge.svg?branch=default)](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml) · [Mooncakes](https://mooncakes.io/docs/shunge/moonframeaudit) · [申报书](https://github.com/buildliming/MoonFrameAudit/blob/default/项目申报书.pdf) · [选题调研](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/scope.md) · [算法与限制](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/algorithm.md) · [验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification.md) · [MIT](https://github.com/buildliming/MoonFrameAudit/blob/default/LICENSE)
 
 **比较同一段视频的两个版本，找出缺帧、重复帧、插入帧和局部画面变化。** 比如交付片先少了一帧，再多出一帧，片长恰好没变。MoonFrameAudit 先恢复两版画面的对应关系，再报告各自的帧号、时间和变化位置。
 
 Pure MoonBit, reference-based video quality control. Align two constant-rate frame sequences, locate edits, transfer frame markers, and review spatial changes. The core uses only the MoonBit standard library.
 
-![测试片四段差异与第 65、66 帧的亮度网格](docs/review.png)
+## 作为库安装
+
+在已有 MoonBit 模块中运行 `moon add shunge/moonframeaudit@0.2.0`。在调用方的 `moon.pkg` 中按需导入。以下示例使用根包，完整代码见下方「接入 MoonBit」。
+
+```moonbit
+import {
+  "shunge/moonframeaudit" @audit,
+}
+```
+
+| 使用场景 | 导入路径（相对 `shunge/moonframeaudit`） | 入口 |
+| --- | --- | --- |
+| 比较两版视频，处理缺失、重复和局部改动 | 根包 | `audit`、`audit_grid`、`Report::project` |
+| 保存缩略图索引，分块解析亮度数据 | `/frames` | `Reader`、`Track`、`IndexView` |
+| 处理有行填充的平面、相机打包格式、高位深输入 | `/pixels` | `Plane`、`from_packed`、`from_words` |
+| 按帧读取和写出 8 位 Y4M，保留色度 | `/y4m` | `Cursor::next`、`Layout::record` |
+| 指标计算、比较色差和生成误差图 | `/metrics` | `measure`、`Pool`、`compare_streams` |
+| 单片检查黑白屏、停帧、跳变、闪帧 | `/inspect` | `scan`、`Detector::push` |
+| 转换时钟、跳帧时间码和非均匀时间戳 | `/timing` | `rescale`、`Timecode`、`Stamps` |
+| 串联多轮剪辑，迁移片段或审核标记 | `/timeline` | `EditMap::from_report`、`then_map` |
+| 迁移字幕、检查重叠并记录丢弃原因 | `/captions` | `parse_srt`、`transfer`、`check` |
+
+![测试片四段差异与第 65、66 帧的亮度网格](https://raw.githubusercontent.com/buildliming/MoonFrameAudit/default/docs/review.png)
 
 ## 一分钟复现
 
-下载仓库后，用浏览器打开 [docs/review.html](docs/review.html)。页面自带一份测试结果，选中任意差异即可查看两侧定位点。页面离线工作，不上传文件。
+以下命令在仓库根目录运行。下载仓库后，用浏览器打开 `docs/review.html`。页面自带一份测试结果，选中任意差异即可查看两侧定位点。页面离线工作，不上传文件。
 
 代码按 **MoonBit 1.0.0-rc3+59b6157b9** 验证。核心库和示例支持 Native、JS、Wasm 与 Wasm GC。默认目标为 JS，普通 `moon check` 也会检查命令行入口。JS 测试和命令行使用 Node.js 24。
 
@@ -52,6 +74,8 @@ moon run cmd/audit --target js -- reference.mfi candidate.y4m --issues-csv --out
 | 选项 | 用途 | 默认值 |
 | --- | --- | --- |
 | `--window` | 两侧已消费帧数之差的绝对值上限，0 到 128 | 12 |
+| `--exact-grid` | 对未转码素材使用网格编辑距离，不能与 `--mean`、`--cell`、`--gap` 或 `--repeat` 混用 | 关闭 |
+| `--map` | 导出不带缩略图的帧对应表，可供字幕迁移使用 | 关闭 |
 | `--gap` | 一帧未配对成本，1 到 256 | 48 |
 | `--mean` | 平均亮度差阈值，1 到 255 | 6 |
 | `--cell` | 单格亮度差阈值，1 到 255 | 24 |
@@ -67,9 +91,29 @@ moon build --target js --release --deny-warn
 node _build/js/release/build/cmd/audit/audit.js reference.mfi candidate.y4m --fail-on-change
 ```
 
+### 选择核验方式
+
+原片经过有损转码时，用默认模式对齐。无损剪辑中，低运动镜头的细微差别可能不足以抵消两次增删的成本，可选 `--exact-grid`。两种模式均以 16 × 12 亮度网格判断画面对应。只想检查一条视频时，使用 `--inspect`。
+
+```sh
+moon run cmd/audit --target js -- --inspect reference.mfi
+moon run cmd/audit --target js -- reference.mfi candidate.y4m --exact-grid --map --output edits.json
+moon run cmd/audit --target js -- --retime edits.json original.srt delivery.srt
+```
+
+`--retime` 只创建新的 UTF-8 字幕文件，标准输出逐条列出迁移决定。默认跳过删除内容，在目标新增区间拆分字幕。复核同分路径和镜头边界后再交付。离线页面仅加载常规双片报告。
+
+若视频帧数、帧率及尺寸一致，且时间线已对齐，可逐像素比较各个平面。默认要求色度布局兼容。加 `--luma-only` 可只比较亮度。
+
+```sh
+moon run cmd/audit --target js -- --metrics reference.y4m transcoded.y4m
+```
+
+输出包括 MAE、MSE、PSNR、亮度或色度偏差、峰值坐标和分块 SSIM。完全一致时 PSNR 记为 `null`，序列 PSNR 从累计平方误差计算。高位深输入可先用 `pixels.from_words` 转成 8 位，指标也在转换后的精度上计算。
+
 ## 接入 MoonBit
 
-在本仓库内可直接查看 [example](example/main.mbt)。该示例使用 `"shunge/moonframeaudit" @audit` 导入核心库。模块名是源码标识，此处按仓库检出方式运行。
+在可执行包中使用上面的 `@audit` 导入。另有[完整示例](https://github.com/buildliming/MoonFrameAudit/tree/default/example)。
 
 ```moonbit
 fn main raise {
@@ -92,7 +136,7 @@ fn main raise {
 - 已经解码的帧使用 `push_luma` 或 `push_rgba`，行跨度按字节计算。RGBA 忽略透明度，请先合成到所需背景。
 - 大文件可将任意大小的 Y4M 数据块传给 `Reader::feed`，读完后调用一次 `finish`。也可用 `read_y4m` 处理内存数据。
 - `align` 返回完整编辑步骤。`audit` 聚合连续区间，`compare_frames` 可复查任意帧对。`Report::project` 将审核区间映射到另一侧，无法对应的部分会得到空区间。
-- `Track::index_bytes` 保存索引。`IndexView::open` 校验后可以按帧访问或按区间载入。完整接口见[根包](pkg.generated.mbti)与[帧输入包](frames/pkg.generated.mbti)。
+- `Track::index_bytes` 保存索引。`IndexView::open` 校验后可以按帧访问或按区间载入。各包的 `pkg.generated.mbti` 列出完整接口。
 
 ## 验证与边界
 
@@ -105,6 +149,13 @@ python tools/verify_editor.py
 python tools/count_core.py
 ```
 
-视频验证脚本独立编辑 90 帧参考片，检查四处已知改动、H.264 往返、索引复用和错误处理。编辑器检查会同时打开各包的源文件，在内存中逐包注入并撤销错误，验证语言服务器能报告和清除诊断。详情与预期数据见[验证记录](docs/verification.md)。
+程序在 [Xiph 实拍测试集](https://media.xiph.org/video/derf/)的 8 段视频共 2,551 帧中按相同比例注入 32 处改动。无损网格模式精确定位 32 处，默认模式精确定位 28 处，H.264 CRF 23 转码后默认模式精确定位 24 处。以上为开发回归集结果。条件、漏检和逐片输出见[验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification.md)。
+
+复现实拍回归需要 Python 3.12、NumPy、curl、FFmpeg 与 FFprobe。脚本首次运行从来源站点获取素材，核验 SHA-256 后写入本地缓存。原始视频不随包分发。
+
+```sh
+python -m pip install numpy==2.3.5
+python tools/real_cases.py
+```
 
 两侧必须具有相同的恒定帧率，画面顺序整体保持一致。网格仅比较亮度，纯色度变化和格内相互抵消的细节可能漏检。重复画面可能存在多种同分解释。窗口边缘、镜头重排、可变帧率和调色差异需要人工判断。

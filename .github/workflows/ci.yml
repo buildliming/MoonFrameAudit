@@ -52,6 +52,7 @@ jobs:
           python3 tools/verify.py
           moon package --frozen
           python3 tools/check_package.py
+          python3 tools/check_install.py --archive
       - name: Cache verified media for the next run
         uses: actions/cache@v4
         with:
