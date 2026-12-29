@@ -1,0 +1,84 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/metrics"
+
+import {
+  "moonbitlang/core/json",
+  "shunge/moonframeaudit/frames",
+  "shunge/moonframeaudit/pixels",
+  "shunge/moonframeaudit/y4m",
+}
+
+// Values
+pub fn compare_streams(@y4m.Cursor, @y4m.Cursor, threshold? : Int32, luma_only? : Bool) -> Comparison raise @frames.AuditError
+
+pub fn error_map(@pixels.Plane, @pixels.Plane, binary_at? : Int32) -> @pixels.Plane raise @frames.AuditError
+
+pub fn measure(@pixels.Plane, @pixels.Plane, threshold? : Int32, visit? : (Block) -> Unit) -> Measurement raise @frames.AuditError
+
+// Errors
+
+// Types and methods
+pub struct Block {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+  ssim : Double
+  squared : Int32
+  peak : Int32
+}
+
+pub struct Comparison {
+  y : Summary
+  chroma : (Summary, Summary)?
+  rate : @frames.Rate
+  mode : String
+}
+pub fn Comparison::json(Self) -> @json.Json
+
+pub struct Measurement {
+  width : Int32
+  height : Int32
+  threshold : Int32
+  peak_x : Int32
+  peak_y : Int32
+  worst : Block
+  score : Score
+}
+
+type Pool
+pub fn Pool::add(Self, Measurement) -> Unit raise @frames.AuditError
+pub fn Pool::merge(Self, Self) -> Unit raise @frames.AuditError
+pub fn Pool::new() -> Self
+pub fn Pool::summary(Self) -> Summary raise @frames.AuditError
+
+pub struct Score {
+  samples : Int64
+  absolute : Int64
+  squared : Int64
+  signed_sum : Int64
+  above : Int64
+  peak : Int32
+  mae : Double
+  mse : Double
+  bias : Double
+  psnr : Double?
+  block_ssim : Double
+}
+pub fn Score::json(Self) -> @json.Json
+
+pub struct Summary {
+  frames : Int32
+  exact : Int32
+  score : Score
+  worst_number : Int32
+  worst : Measurement
+}
+pub fn Summary::json(Self) -> @json.Json
+
+// Type aliases
+pub using @frames {type AuditError}
+
+pub using @pixels {type Plane}
+
+// Traits

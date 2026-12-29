@@ -13,7 +13,8 @@ from time import monotonic
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = (".", "frames", "tests", "cmd/audit", "example")
+PACKAGES = (".", *sorted(p.parent.name for p in ROOT.glob("*/moon.pkg")
+                         if not p.parent.name.startswith(".")), "cmd/audit")
 PROBE = "moonframeaudit_missing_probe_value"
 
 

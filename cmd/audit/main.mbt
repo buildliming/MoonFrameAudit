@@ -2,6 +2,7 @@
 let usage =
   #|Usage: moon run --target js cmd/audit -- REF.y4m CAND.y4m [options]
   #|       moon run --target js cmd/audit -- --index REF.y4m REF.mfi
+  #|       moon run --target js cmd/audit -- --metrics REF.y4m CAND.y4m [--luma-only]
   #|Either input can be a previously saved .mfi thumbnail index.
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
   #|  --gap N        Cost of an unmatched frame, 1..256 (48)
@@ -153,6 +154,14 @@ fn execute(opts : Options) -> Unit raise {
 
 ///|
 fn dispatch(args : ArrayView[String]) -> Unit raise {
+  if args is ["--metrics", ..] {
+    match args {
+      [_, a, b] => score_streams(a, b, false)
+      [_, a, b, "--luma-only"] => score_streams(a, b, true)
+      _ => raise Usage("expected --metrics REF.y4m CAND.y4m [--luma-only]")
+    }
+    return
+  }
   if args is ["--index", ..] {
     guard args is [_, source, output] && output.has_suffix(".mfi") else {
       raise Usage("expected --index INPUT.y4m OUTPUT.mfi")

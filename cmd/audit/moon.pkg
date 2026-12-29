@@ -3,6 +3,8 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "shunge/moonframeaudit" @frames,
+  "shunge/moonframeaudit/metrics",
+  "shunge/moonframeaudit/y4m",
 }
 
 supported_targets = "js"
