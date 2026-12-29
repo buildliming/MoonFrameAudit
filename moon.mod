@@ -1,6 +1,6 @@
 name = "shunge/moonframeaudit"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -10,6 +10,6 @@ license = "MIT"
 
 keywords = [ "video", "quality-control", "y4m", "alignment", "frame-diff" ]
 
-description = "Compare two video timelines in pure MoonBit and locate missing, extra, repeated and visually changed frames."
+description = "Pure MoonBit video QC with timeline alignment, Y4M streaming, YUV metrics, freeze detection, timecode and SubRip transfer."
 
 preferred_target = "js"

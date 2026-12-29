@@ -19,5 +19,5 @@ for path in sorted(sources):
     strict += len(substantive)
 print(f"{'Core MoonBit':24} {total:5} {strict:5}")
 print("First column excludes comments and blanks. Second also omits punctuation-only lines.")
-if total <= 1000:
-    raise SystemExit("Core source must exceed 1000 lines.")
+if total < 4000:
+    raise SystemExit("Expected at least 4000 handwritten implementation lines.")
