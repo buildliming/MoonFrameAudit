@@ -1,0 +1,72 @@
+// Generated file, DON'T EDIT IT
+package "shunge/moonframeaudit/pixels"
+
+import {
+  "shunge/moonframeaudit/frames",
+}
+
+// Values
+pub fn from_packed(BytesView, Int32, Int32, Packing, stride? : Int32, matrix? : Matrix, bottom_up? : Bool) -> Plane raise @frames.AuditError
+
+pub fn from_words(BytesView, Int32, Int32, bits~ : Int32, stride? : Int32, high_bits? : Bool, big_endian? : Bool, shift_only? : Bool) -> Plane raise @frames.AuditError
+
+// Errors
+
+// Types and methods
+pub struct ActiveArea {
+  left : Int32
+  top : Int32
+  right : Int32
+  bottom : Int32
+}
+
+pub(all) enum Matrix {
+  BT601
+  BT709
+}
+
+pub(all) enum Packing {
+  RGB
+  BGR
+  RGBA
+  BGRA
+  ARGB
+  ABGR
+  YUYV
+  UYVY
+}
+
+pub struct Plane {
+  width : Int32
+  height : Int32
+  stride : Int32
+  // private fields
+}
+pub fn Plane::active_area(Self, black? : Int32, min_percent? : Int32) -> ActiveArea? raise @frames.AuditError
+pub fn Plane::append_to(Self, @frames.Track) -> Unit raise @frames.AuditError
+pub fn Plane::crop(Self, Int32, Int32, Int32, Int32) -> Self raise @frames.AuditError
+pub fn Plane::field(Self, odd~ : Bool) -> Self raise @frames.AuditError
+pub fn Plane::map_range(Self, expand~ : Bool) -> Self
+pub fn Plane::new(BytesView, Int32, Int32, stride? : Int32) -> Self raise @frames.AuditError
+pub fn Plane::packed(Self) -> Bytes
+pub fn Plane::row(Self, Int32) -> BytesView raise @frames.AuditError
+pub fn Plane::sample(Self, Int32, Int32) -> Byte?
+pub fn Plane::statistics(Self) -> Statistics
+
+pub struct Statistics {
+  samples : Int32
+  minimum : Int32
+  maximum : Int32
+  mean : Double
+  deviation : Double
+  horizontal : Double
+  vertical : Double
+  histogram : ReadOnlyArray[Int32]
+}
+pub fn Statistics::count(Self, Int32, Int32) -> Int32 raise @frames.AuditError
+pub fn Statistics::percentile(Self, Int32) -> Int32 raise @frames.AuditError
+
+// Type aliases
+pub using @frames {type AuditError}
+
+// Traits
