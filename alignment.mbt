@@ -30,10 +30,13 @@ const DELETE : Int32 = 2
 const INSERT : Int32 = 4
 
 ///|
+const PRIMARY_TIE : Int32 = 8
+
+///|
 /// Scaled mean absolute block error plus a contribution from the worst cell.
 /// A single substitution costs less than deleting and inserting at that
 /// position. This keeps isolated visual changes paired for inspection.
-fn pair_cost(a : Bytes, b : Bytes, gap : Int32) -> Int32 {
+fn pair_cost(a : Bytes, b : Bytes, gap : Int32) -> (Int32, Int32) {
   let mut total = 0
   let mut peak = 0
   for k = 0; k < CELLS; k = k + 1 {
@@ -44,7 +47,7 @@ fn pair_cost(a : Bytes, b : Bytes, gap : Int32) -> Int32 {
     }
   }
   let scaled_mean = (4 * total + CELLS / 2) / CELLS
-  (scaled_mean + peak / 4).min(2 * gap - 1)
+  ((scaled_mean + peak / 4).min(2 * gap - 1), if total == 0 { 1 } else { 0 })
 }
 
 ///|
@@ -57,6 +60,9 @@ priv struct Lattice {
   moves : FixedArray[Byte]
   mut prev : FixedArray[Int32]
   mut curr : FixedArray[Int32]
+  // The secondary score counts complete grid matches, at most 100000.
+  mut prev_exact : FixedArray[Int32]
+  mut curr_exact : FixedArray[Int32]
 }
 
 ///|
@@ -73,6 +79,8 @@ fn Lattice::new(n : Int32, window : Int32) -> Lattice raise AuditError {
     moves: FixedArray::make((n + 1) * width, 0),
     prev: FixedArray::make(width, INF),
     curr: FixedArray::make(width, INF),
+    prev_exact: FixedArray::make(width, 0),
+    curr_exact: FixedArray::make(width, 0),
   }
 }
 
@@ -93,19 +101,19 @@ fn Lattice::row(
       self.curr[k] = 0
       continue
     }
-    let pair = if i > 0 && j > 0 {
-      let cost = if exact_grid {
+    let (pair, delta) = if i > 0 && j > 0 {
+      let (cost, delta) = if exact_grid {
         if a[i - 1] == b[j - 1] {
-          0
+          (0, 0)
         } else {
-          gap
+          (gap, 0)
         }
       } else {
         pair_cost(a[i - 1], b[j - 1], gap)
       }
-      self.prev[k] + cost
+      (self.prev[k] + cost, delta)
     } else {
-      INF
+      (INF, 0)
     }
     let drop = if i > 0 && k + 1 < self.width {
       self.prev[k + 1] + gap
@@ -115,21 +123,40 @@ fn Lattice::row(
     let extra = if j > 0 && k > 0 { self.curr[k - 1] + gap } else { INF }
     let best = pair.min(drop).min(extra)
     self.curr[k] = best
-    let mut flags = 0
+    // Prefer exact matches only among paths with the same primary cost.
+    // Leave exact-grid edit distance independent of the size of a change.
+    let mut direction = 0
+    let mut choices = 0
+    let mut exact = -1
     if pair == best {
-      flags = flags | DIAGONAL
+      choices += 1
+      direction = DIAGONAL
+      exact = self.prev_exact[k] + delta
     }
     if drop == best {
-      flags = flags | DELETE
+      choices += 1
+      if self.prev_exact[k + 1] >= exact {
+        direction = DELETE
+        exact = self.prev_exact[k + 1]
+      }
     }
     if extra == best {
-      flags = flags | INSERT
+      choices += 1
+      if self.curr_exact[k - 1] >= exact {
+        direction = INSERT
+        exact = self.curr_exact[k - 1]
+      }
     }
+    self.curr_exact[k] = exact
+    let flags = if choices > 1 { direction | PRIMARY_TIE } else { direction }
     self.moves[i * self.width + k] = flags.to_byte()
   }
   let saved = self.prev
   self.prev = self.curr
   self.curr = saved
+  let saved_exact = self.prev_exact
+  self.prev_exact = self.curr_exact
+  self.curr_exact = saved_exact
 }
 
 ///|
@@ -151,7 +178,7 @@ fn Lattice::traceback(
       touched_band = true
     }
     let flags = self.moves[i * self.width + offset + self.window].to_int()
-    if (flags & (flags - 1)) != 0 {
+    if (flags & PRIMARY_TIE) != 0 {
       ties += 1
     }
     if (flags & INSERT) != 0 {
@@ -177,6 +204,8 @@ fn Lattice::traceback(
 /// maximum absolute difference between consumed frame counts is window.
 /// A zero window requests direct frame-by-frame comparison. Gap cost is
 /// measured in the same units as four times mean luma error plus peak / 4.
+/// Among equal costs, maximize complete grid matches before applying
+/// the stable edit ordering. Ties still describe the primary cost alone.
 /// With exact_grid, each unequal grid costs one gap irrespective of
 /// amplitude. This is banded edit distance for lossless material.
 pub fn align(

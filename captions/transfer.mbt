@@ -87,7 +87,7 @@ fn Builder::emit(
   if self.output.length() >= MAX_CUES {
     raise LimitExceeded("too many output captions")
   }
-  self.size += cue.text.length() + 40
+  self.size += record_size(self.output.length() + 1, cue.text)
   if self.size > MAX_TEXT {
     raise LimitExceeded("caption transfer exceeds output limit")
   }

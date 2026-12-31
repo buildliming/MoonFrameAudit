@@ -23,14 +23,69 @@ pub fn EditMap::json(self : EditMap) -> Json {
 }
 
 ///|
+/// JSON syntax is validated by the parser. Work from its original decimal
+/// token because Double rounds tiny fractions and values very near integers.
 fn integer(value : Json?) -> Int32 raise AuditError {
-  guard value is Some(Number(n, ..)) &&
-    n >= 0.0 &&
-    n <= 1000000.0 &&
-    n == n.floor() else {
+  guard value is Some(Number(_, repr=Some(raw))) else {
     raise InvalidSetting("expected nonnegative bounded integer in map")
   }
-  n.to_int()
+  let mut mantissa = 0
+  let mut zeros = 0
+  let mut decimals = 0
+  let mut fraction = false
+  let mut exponent = 0
+  let mut in_exponent = false
+  let mut negative_exponent = false
+  for c in raw {
+    match c {
+      '.' => fraction = true
+      'e' | 'E' => in_exponent = true
+      '-' => negative_exponent = in_exponent
+      '+' => ()
+      _ => {
+        let digit = c.to_int() - 48
+        if in_exponent {
+          // No exponent larger than the input limit can cancel the scale.
+          exponent = (exponent * 10 + digit).min(8000001)
+          continue
+        }
+        if fraction {
+          decimals += 1
+        }
+        if digit == 0 {
+          if mantissa != 0 {
+            zeros += 1
+          }
+          continue
+        }
+        // Keep trailing zeros as a scale, even for very long decimal tokens.
+        while zeros > 0 && mantissa <= 1000000 {
+          mantissa *= 10
+          zeros -= 1
+        }
+        mantissa = mantissa * 10 + digit
+        if mantissa > 1000000 {
+          raise InvalidSetting("integer in map exceeds 1000000")
+        }
+      }
+    }
+  }
+  if mantissa == 0 {
+    return 0
+  }
+  let scale = zeros -
+    decimals +
+    (if negative_exponent { -exponent } else { exponent })
+  if raw.has_prefix("-") || scale < 0 || scale > 6 {
+    raise InvalidSetting("expected nonnegative bounded integer in map")
+  }
+  for i = 0; i < scale; i = i + 1 {
+    mantissa *= 10
+    if mantissa > 1000000 {
+      raise InvalidSetting("integer in map exceeds 1000000")
+    }
+  }
+  mantissa
 }
 
 ///|
@@ -40,7 +95,11 @@ pub fn EditMap::parse(text : StringView) -> EditMap raise AuditError {
   if text.length() > 8000000 {
     raise LimitExceeded("edit map exceeds 8000000 code units")
   }
-  let value = @json.parse(text, reject_duplicate_keys=true) catch {
+  let value = @json.parse(
+    text,
+    reject_duplicate_keys=true,
+    preserve_number_repr=true,
+  ) catch {
     _ => raise InvalidSetting("malformed edit map JSON")
   }
   guard value is Object(fields) &&

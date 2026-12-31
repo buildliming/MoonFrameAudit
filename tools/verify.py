@@ -142,6 +142,36 @@ def cli_checks(folder, base, edited):
     print("CLI errors, CSV, clocks, geometry and no-overwrite checks passed.")
 
 
+def retime_checks(folder):
+    edits, source, dest = [folder / name for name in ("ntsc.json", "in.srt", "out.srt")]
+    # 30000/1001 has boundaries at 0, 33 and 67 ms. Moving the last
+    # millisecond of frame 1 to frame 0 collapses the unsnapped cue.
+    data = dict(schema="moonframeaudit/map/1", source_frames=2, target_frames=1,
+                rate=[30000, 1001], links=[[1, 0, 1, False]])
+    text = json.dumps(data)
+    edits.write_text(text, encoding="utf-8")
+    cue = "\ufeff1\r\n00:00:00,066 --> 00:00:00,067\r\n字幕🎞\r\n\r\n".encode()
+    source.write_bytes(cue)
+    audit("--retime", edits, source, dest, code=1)
+    audit("--retime", edits, source, dest, "--bad", code=2)
+    audit("--retime", edits, source, dest, "--snap", "--snap", code=2)
+    assert not dest.exists()
+    log = json.loads(audit("--retime", edits, source, dest, "--snap"))
+    assert log["emitted"] == 1 and log["decisions"][0]["outcome"] == "adjusted"
+    assert "字幕" not in json.dumps(log, ensure_ascii=False)
+    audit("--retime", edits, source, dest, "--snap", code=1)
+    assert dest.read_bytes() == "1\n00:00:00,000 --> 00:00:00,033\n字幕🎞\n\n".encode()
+    assert source.read_bytes() == cue
+    badout = folder / "rejected.srt"
+    source.write_bytes(cue.replace("字幕".encode(), b"\xff"))
+    audit("--retime", edits, source, badout, "--snap", code=1)
+    source.write_bytes(cue)
+    edits.write_text(text.replace("30000,", "30000.00000000000000001,"), encoding="utf-8")
+    audit("--retime", edits, source, badout, "--snap", code=1)
+    assert not badout.exists()
+    print("NTSC rounding, --snap, UTF-8 and exact map integer checks passed.")
+
+
 def codec_checks(folder, base, edited):
     # Only the uncompressed Y4M streams enter MoonFrameAudit.
     for src in (base, edited):
@@ -181,6 +211,7 @@ def main():
             folder.mkdir(parents=True, exist_ok=False)
         base, edited = make_pair(folder)
         cli_checks(folder, base, edited)
+        retime_checks(folder)
         codec_checks(folder, base, edited)
     print("PASS")
 

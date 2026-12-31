@@ -1,0 +1,3714 @@
+{
+  "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "cli_sha256": "293353fcf404d5edcb38a6770084265b2bca03ffcce77b589765b5b044e302f9",
+  "comparisons": [
+    {
+      "file": "v020.js",
+      "sha256": "e951694bc9f05ceb8725d422a176aa21695f657357042f1963598d8a5786958e",
+      "transcode_only_alerts": 0,
+      "raw": {
+        "exact": 6,
+        "hits": 28,
+        "alerts": 28
+      },
+      "lossless_grid": {
+        "exact": 8,
+        "hits": 32,
+        "alerts": 32
+      },
+      "transcoded": {
+        "exact": 3,
+        "hits": 24,
+        "alerts": 26
+      }
+    },
+    {
+      "file": "near.js",
+      "sha256": "157a97f7e6bd25e10bbca256a6c129f6ddb3114135df90531875d4606c31097d",
+      "transcode_only_alerts": 0,
+      "raw": {
+        "exact": 6,
+        "hits": 28,
+        "alerts": 28
+      },
+      "lossless_grid": {
+        "exact": 8,
+        "hits": 32,
+        "alerts": 32
+      },
+      "transcoded": {
+        "exact": 2,
+        "hits": 23,
+        "alerts": 26
+      }
+    }
+  ],
+  "node": "v24.15.0",
+  "numpy": "2.3.5",
+  "totals": {
+    "sources": 8,
+    "completed": 8,
+    "frames": 2551,
+    "input_cues_checked": 2551,
+    "odd_crop_frames": 2551,
+    "expected_per_mode": 32,
+    "transcode_only_alerts": 0,
+    "raw": {
+      "exact": 6,
+      "hits": 28,
+      "alerts": 28
+    },
+    "lossless_grid": {
+      "exact": 8,
+      "hits": 32,
+      "alerts": 32
+    },
+    "transcoded": {
+      "exact": 3,
+      "hits": 24,
+      "alerts": 26
+    }
+  },
+  "results": [
+    {
+      "source": "akiyo_qcif.y4m",
+      "sha256": "df88d83cbf6d99f3ec41f2c1fd2e67665d2a71ff8caa08f8b6bc46bf4567ea2e",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "379bc894360aaa97619b72dd9dc64015314c2b475f296210d214d09b33953d98",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "33470225",
+          "psnr_db": 41.694181436312775,
+          "block_ssim": 0.9873477458028737
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "3309291",
+          "psnr_db": 45.7228182597334,
+          "block_ssim": 0.9876068520156381
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3308147",
+          "psnr_db": 45.72431984657787,
+          "block_ssim": 0.9858563516480005
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "32734689",
+            "psnr_db": 41.62458612163083,
+            "block_ssim": 0.9871282239860769
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "3279482",
+            "psnr_db": 45.65173965380498,
+            "block_ssim": 0.9875182375885612
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "3269414",
+            "psnr_db": 45.66509298935511,
+            "block_ssim": 0.985744891999928
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [],
+        "ties": 0,
+        "input_sha256": "794289cd8a802b1384eaf2841e0a2cceeb9a166414d3ad3dedc612c9f8d9ebc4"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "794289cd8a802b1384eaf2841e0a2cceeb9a166414d3ad3dedc612c9f8d9ebc4"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [],
+        "ties": 0,
+        "input_sha256": "b7395744446e92e480f27b86e26f52764b29c0ada3b705615ec73ee11a75a859"
+      }
+    },
+    {
+      "source": "coastguard_qcif.y4m",
+      "sha256": "94b615bcb5f89edc601b0e570a599ef584e066e647647b9b5d8b70fb8ebb0146",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "ed693136e406a2142de88f2748796645c9967e20c0ee305df4d5f5d18a323cbb",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "155700211",
+          "psnr_db": 35.017875743863115,
+          "block_ssim": 0.9520551083680313
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "4927627",
+          "psnr_db": 43.99378957977867,
+          "block_ssim": 0.9695515150496901
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3353370",
+          "psnr_db": 45.66535309447906,
+          "block_ssim": 0.9768457810834942
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "150174404",
+            "psnr_db": 35.00870914341667,
+            "block_ssim": 0.9486889695506704
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "4818280",
+            "psnr_db": 43.980871827985204,
+            "block_ssim": 0.9690952331305478
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "3282147",
+            "psnr_db": 45.64821188697173,
+            "block_ssim": 0.9768440668161512
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "inserted",
+                120,
+                120,
+                119,
+                120
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 3,
+            "alerts": 4,
+            "missing": [
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [
+              [
+                "inserted",
+                120,
+                120,
+                119,
+                120
+              ]
+            ],
+            "ties": 1
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "07c9d4944f484f0886a03d0eac96293ed4f9843ef3ec5c06a204e1f5660ff867"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "07c9d4944f484f0886a03d0eac96293ed4f9843ef3ec5c06a204e1f5660ff867"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "c3bceccad316d73d4ad028781f565974c35931ca0625edc3b61410439a1bb4b7"
+      }
+    },
+    {
+      "source": "container_qcif.y4m",
+      "sha256": "dcb97fbd0a93d4f95eba39854d1f10fb757cd8acf9c2c06caeafa8884fc83a4b",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "160d0c6abbca496be8039e2ba1a919557f67ce385460cb9fdf80fdd7f4ff2158",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "72204196",
+          "psnr_db": 38.35514339053435,
+          "block_ssim": 0.9625117181896923
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "5429135",
+          "psnr_db": 43.57286143282144,
+          "block_ssim": 0.9783447698798204
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "5572100",
+          "psnr_db": 43.45997882257271,
+          "block_ssim": 0.9792615460281555
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "69590843",
+            "psnr_db": 38.34914733947996,
+            "block_ssim": 0.9594271591894736
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "5206894",
+            "psnr_db": 43.64400480364162,
+            "block_ssim": 0.9786067174931882
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "5378288",
+            "psnr_db": 43.50335162537077,
+            "block_ssim": 0.979381105921464
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [],
+        "ties": 0,
+        "input_sha256": "6b5faa28dff2617ec36973b7c176e73abba35f12d231e46b4fbb2f3e93443550"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "6b5faa28dff2617ec36973b7c176e73abba35f12d231e46b4fbb2f3e93443550"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [],
+        "ties": 0,
+        "input_sha256": "0d26009ea506fd3fe0e0cb17340a39f9494ef8c57891d59a1258e7eb14bea3d4"
+      }
+    },
+    {
+      "source": "foreman_qcif.y4m",
+      "sha256": "9b37e95ae2d06b3b173d6130965f450009216084bae12b2025248814baf057af",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "b11ae2544dba5812ad4a67a17bffee8240e95e9ade5a980b7832567c58de546f",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "99642859",
+          "psnr_db": 36.956305954712164,
+          "block_ssim": 0.9715077872431864
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "8218248",
+          "psnr_db": 41.77237541450215,
+          "block_ssim": 0.9562822895682783
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "6670744",
+          "psnr_db": 42.67842509911372,
+          "block_ssim": 0.9703507173454212
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "93284121",
+            "psnr_db": 37.076591077644096,
+            "block_ssim": 0.9709454373067863
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "7877552",
+            "psnr_db": 41.84587938276497,
+            "block_ssim": 0.9568160792868775
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "6387609",
+            "psnr_db": 42.75640892793123,
+            "block_ssim": 0.9707422893920601
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "d94d5272920ae56bec9ec1bcaf288274a6e8ad1d4451478795f2bd3be1229d5e"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "d94d5272920ae56bec9ec1bcaf288274a6e8ad1d4451478795f2bd3be1229d5e"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "a7d58993351a90bea98da42a672da054df2f2bc961cfb31bde98941c8ae96d1b"
+      }
+    },
+    {
+      "source": "hall_monitor_qcif.y4m",
+      "sha256": "f19165140cde8b300cb6ea78c9250b3506665228f7519d843bfcff6269e83051",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "3856e5f4ff77a771ccfe7a2ed94638d876946caf2bc53b379e0e19ec9d5bf723",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "62984015",
+          "psnr_db": 38.94846433633305,
+          "block_ssim": 0.9798224503408471
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "10248779",
+          "psnr_db": 40.81344655864897,
+          "block_ssim": 0.9438366191762945
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "6367168",
+          "psnr_db": 42.88070475139094,
+          "block_ssim": 0.9570221777016182
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "61679396",
+            "psnr_db": 38.87326719168527,
+            "block_ssim": 0.980407766246656
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "9973722",
+            "psnr_db": 40.82121958070853,
+            "block_ssim": 0.943990918895599
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "6194789",
+            "psnr_db": 42.889526984159716,
+            "block_ssim": 0.957108470262394
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 2,
+            "alerts": 2,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [],
+            "ties": 0
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "911fbbab0340bbe974e655ad2cc83d1309ff04d8e312b07981d846b568a880d5"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "911fbbab0340bbe974e655ad2cc83d1309ff04d8e312b07981d846b568a880d5"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 2,
+        "alerts": 2,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [],
+        "ties": 0,
+        "input_sha256": "c7e72a7c3390ec5495e7fcb8314026aa51d38d0d83f90aa27acdd22cea04b387"
+      }
+    },
+    {
+      "source": "mother_daughter_qcif.y4m",
+      "sha256": "6b5739ac7dab84a6bac282d3076697457cd6066ee3f786eea74976ced5403bc3",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "acbb845060984e66977726a1494f758985ec5cd8aa13886a45cd094c69e6479f",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "48255226",
+          "psnr_db": 40.10532421546511,
+          "block_ssim": 0.9782569858453231
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "4361818",
+          "psnr_db": 44.523492437985695,
+          "block_ssim": 0.9750177225234163
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "3870559",
+          "psnr_db": 45.04243092255101,
+          "block_ssim": 0.9768241682728432
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "46449357",
+            "psnr_db": 40.104871249534916,
+            "block_ssim": 0.9781497418799289
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "4253596",
+            "psnr_db": 44.52222978021144,
+            "block_ssim": 0.9749371131352994
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "3773719",
+            "psnr_db": 45.04209658481854,
+            "block_ssim": 0.9767931567165616
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                122,
+                122,
+                121,
+                122
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 3,
+            "alerts": 4,
+            "missing": [
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [
+              [
+                "repeated",
+                122,
+                122,
+                121,
+                122
+              ]
+            ],
+            "ties": 1
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 2
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "133769b521ed9b8d1e63f0895f65053fefd7fe69cb7e45878f5f2049eeeabfa1"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "133769b521ed9b8d1e63f0895f65053fefd7fe69cb7e45878f5f2049eeeabfa1"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            122,
+            122,
+            121,
+            122
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 3,
+        "alerts": 4,
+        "missing": [
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ]
+        ],
+        "unexpected": [
+          [
+            "repeated",
+            122,
+            122,
+            121,
+            122
+          ]
+        ],
+        "ties": 1,
+        "input_sha256": "3126eb5da0c86c924a81685c4c5e6e7ed8f7fb7964c793448466a323ef82fa8e"
+      }
+    },
+    {
+      "source": "news_qcif.y4m",
+      "sha256": "98e4d83bc8db885eaf52eabeb5aa8c4f6d891c16037541970dce098753167ae4",
+      "frames": 300,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "849dcf3128fe1f028afa68e81ea49da2121e770770126ab76fc12b1372a73603",
+      "crf23": {
+        "y": {
+          "samples": 7603200,
+          "squared": "66131680",
+          "psnr_db": 38.73667219896242,
+          "block_ssim": 0.9811404001974476
+        },
+        "cb": {
+          "samples": 1900800,
+          "squared": "6590359",
+          "psnr_db": 42.73107711384955,
+          "block_ssim": 0.9776146699770806
+        },
+        "cr": {
+          "samples": 1900800,
+          "squared": "5910569",
+          "psnr_db": 43.20387492515296,
+          "block_ssim": 0.9766953195351978
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 300,
+        "scores": {
+          "y": {
+            "samples": 7317900,
+            "squared": "64610508",
+            "psnr_db": 38.67163675678592,
+            "block_ssim": 0.9808337239539352
+          },
+          "cb": {
+            "samples": 1853100,
+            "squared": "6498962",
+            "psnr_db": 42.68135219308643,
+            "block_ssim": 0.9775495763053745
+          },
+          "cr": {
+            "samples": 1853100,
+            "squared": "5823801",
+            "psnr_db": 43.15772690262877,
+            "block_ssim": 0.9765351457490813
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 300,
+      "expected": [
+        [
+          "missing",
+          60,
+          61,
+          60,
+          60
+        ],
+        [
+          "repeated",
+          121,
+          121,
+          120,
+          121
+        ],
+        [
+          "inserted",
+          180,
+          180,
+          180,
+          181
+        ],
+        [
+          "changed",
+          240,
+          243,
+          241,
+          244
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                61,
+                62,
+                61,
+                61
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 3,
+            "alerts": 4,
+            "missing": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ]
+            ],
+            "unexpected": [
+              [
+                "missing",
+                61,
+                62,
+                61,
+                61
+              ]
+            ],
+            "ties": 2
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                60,
+                61,
+                60,
+                60
+              ],
+              [
+                "inserted",
+                120,
+                120,
+                119,
+                120
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                180,
+                181
+              ],
+              [
+                "changed",
+                240,
+                243,
+                241,
+                244
+              ]
+            ],
+            "exact": false,
+            "hits": 3,
+            "alerts": 4,
+            "missing": [
+              [
+                "repeated",
+                121,
+                121,
+                120,
+                121
+              ]
+            ],
+            "unexpected": [
+              [
+                "inserted",
+                120,
+                120,
+                119,
+                120
+              ]
+            ],
+            "ties": 2
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "7703ab43821d9ec58f527de111958d1a71904d985a9b24f59576c8769622d82f"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "7703ab43821d9ec58f527de111958d1a71904d985a9b24f59576c8769622d82f"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            61,
+            62,
+            61,
+            61
+          ],
+          [
+            "repeated",
+            121,
+            121,
+            120,
+            121
+          ],
+          [
+            "inserted",
+            180,
+            180,
+            180,
+            181
+          ],
+          [
+            "changed",
+            240,
+            243,
+            241,
+            244
+          ]
+        ],
+        "exact": false,
+        "hits": 3,
+        "alerts": 4,
+        "missing": [
+          [
+            "missing",
+            60,
+            61,
+            60,
+            60
+          ]
+        ],
+        "unexpected": [
+          [
+            "missing",
+            61,
+            62,
+            61,
+            61
+          ]
+        ],
+        "ties": 2,
+        "input_sha256": "c3b36a8982373af40a3641e7f3a76493db31ec0664eb97158570e7cede835f83"
+      }
+    },
+    {
+      "source": "silent_qcif.y4m",
+      "sha256": "9e3105a642b912bd7a10f3ec2927852acf7e95bd4ee786ba331d7e233044e4e8",
+      "frames": 451,
+      "source_findings": 0,
+      "signal_intervals_covered": 3,
+      "chroma_only_detected": true,
+      "decoded_sha256": "55a1634c6fb71971b5c71b9e1918b1a06c487865d0aa6d0d589948df16855386",
+      "crf23": {
+        "y": {
+          "samples": 11430144,
+          "squared": "101755560",
+          "psnr_db": 38.635739139339506,
+          "block_ssim": 0.9785391881404975
+        },
+        "cb": {
+          "samples": 2857536,
+          "squared": "10263462",
+          "psnr_db": 42.57778192628695,
+          "block_ssim": 0.9680196937339394
+        },
+        "cr": {
+          "samples": 2857536,
+          "squared": "8468782",
+          "psnr_db": 43.4125111775174,
+          "block_ssim": 0.9699402656661115
+        }
+      },
+      "odd_crop": {
+        "width": 173,
+        "height": 141,
+        "frames": 451,
+        "scores": {
+          "y": {
+            "samples": 11001243,
+            "squared": "98289512",
+            "psnr_db": 38.620149396962034,
+            "block_ssim": 0.9773596561226517
+          },
+          "cb": {
+            "samples": 2785827,
+            "squared": "10039352",
+            "psnr_db": 42.563288223409415,
+            "block_ssim": 0.9675541719401635
+          },
+          "cr": {
+            "samples": 2785827,
+            "squared": "8309889",
+            "psnr_db": 43.38439281383623,
+            "block_ssim": 0.9697576196793598
+          }
+        }
+      },
+      "unmodified_transcode_alerts": [],
+      "input_cues_checked": 451,
+      "expected": [
+        [
+          "missing",
+          90,
+          91,
+          90,
+          90
+        ],
+        [
+          "repeated",
+          181,
+          181,
+          180,
+          181
+        ],
+        [
+          "inserted",
+          270,
+          270,
+          270,
+          271
+        ],
+        [
+          "changed",
+          360,
+          363,
+          361,
+          364
+        ]
+      ],
+      "comparisons": [
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          }
+        },
+        {
+          "unmodified_transcode_alerts": [],
+          "raw": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "lossless_grid": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": true,
+            "hits": 4,
+            "alerts": 4,
+            "missing": [],
+            "unexpected": [],
+            "ties": 1
+          },
+          "transcoded": {
+            "observed": [
+              [
+                "missing",
+                90,
+                91,
+                90,
+                90
+              ],
+              [
+                "inserted",
+                180,
+                180,
+                179,
+                180
+              ],
+              [
+                "inserted",
+                270,
+                270,
+                270,
+                271
+              ],
+              [
+                "changed",
+                360,
+                363,
+                361,
+                364
+              ]
+            ],
+            "exact": false,
+            "hits": 3,
+            "alerts": 4,
+            "missing": [
+              [
+                "repeated",
+                181,
+                181,
+                180,
+                181
+              ]
+            ],
+            "unexpected": [
+              [
+                "inserted",
+                180,
+                180,
+                179,
+                180
+              ]
+            ],
+            "ties": 1
+          }
+        }
+      ],
+      "raw": {
+        "observed": [
+          [
+            "missing",
+            90,
+            91,
+            90,
+            90
+          ],
+          [
+            "repeated",
+            181,
+            181,
+            180,
+            181
+          ],
+          [
+            "inserted",
+            270,
+            270,
+            270,
+            271
+          ],
+          [
+            "changed",
+            360,
+            363,
+            361,
+            364
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "753619c1f8967927173a05c938166d212187b8179fcb1bb3a4b4dbce8ee82965"
+      },
+      "lossless_grid": {
+        "observed": [
+          [
+            "missing",
+            90,
+            91,
+            90,
+            90
+          ],
+          [
+            "repeated",
+            181,
+            181,
+            180,
+            181
+          ],
+          [
+            "inserted",
+            270,
+            270,
+            270,
+            271
+          ],
+          [
+            "changed",
+            360,
+            363,
+            361,
+            364
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "753619c1f8967927173a05c938166d212187b8179fcb1bb3a4b4dbce8ee82965"
+      },
+      "transcoded": {
+        "observed": [
+          [
+            "missing",
+            90,
+            91,
+            90,
+            90
+          ],
+          [
+            "repeated",
+            181,
+            181,
+            180,
+            181
+          ],
+          [
+            "inserted",
+            270,
+            270,
+            270,
+            271
+          ],
+          [
+            "changed",
+            360,
+            363,
+            361,
+            364
+          ]
+        ],
+        "exact": true,
+        "hits": 4,
+        "alerts": 4,
+        "missing": [],
+        "unexpected": [],
+        "ties": 1,
+        "input_sha256": "915240c4ed1bbb5690c2bf5f880ca6336e9af6281053197eda6338f0e85fc270"
+      }
+    }
+  ],
+  "failures": []
+}

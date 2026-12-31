@@ -1,5 +1,6 @@
 """Evaluate every pinned Xiph source. Save results, including non-matching edits."""
 import argparse
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -23,9 +24,9 @@ def decode(path):
     return np.frombuffer(raw, dtype=np.uint8).reshape((-1, SIZE))
 
 
-def write(path, rows):
+def write(path, rows, width=W, height=H):
     with path.open("xb") as f:
-        f.write(b"YUV4MPEG2 W176 H144 F30000:1001 Ip C420jpeg\n")
+        f.write(f"YUV4MPEG2 W{width} H{height} F30000:1001 Ip C420jpeg\n".encode())
         for frame in rows:
             f.write(b"FRAME\n")
             f.write(frame.tobytes())
@@ -100,10 +101,32 @@ def check_captions(folder, src, edited, n):
 
 def block_score(x, y):
     # Independent, vectorized reference using centered pixels, not raw moments.
+    n, h, w = x.shape
+    if h % 8 or w % 8:
+        # Four rectangular groups: interior, right, bottom, corner.
+        # Each group may have a different tile area.
+        def partitions(size):
+            full = size - size % 8
+            if full:
+                yield 0, full, 8
+            if full < size:
+                yield full, size, size - full
+
+        total = 0.
+        for t, b, bh in partitions(h):
+            for l, r, bw in partitions(w):
+                def group(z):
+                    data = z[:, t:b, l:r].reshape(n, -1, bh, (r-l)//bw, bw)
+                    return data.transpose(0, 1, 3, 2, 4).reshape(-1, bh*bw)
+                total += (b-t)*(r-l)*centered_score(group(x), group(y))
+        return total / (h*w)
+
     def tiles(z):
-        n, h, w = z.shape
         return z.reshape(n, h//8, 8, w//8, 8).transpose(0, 1, 3, 2, 4).reshape(-1, 64)
-    a, b = tiles(x), tiles(y)
+    return centered_score(tiles(x), tiles(y))
+
+
+def centered_score(a, b):
     u, v = a.mean(axis=1), b.mean(axis=1)
     ca, cb = a - u[:, None], b - v[:, None]
     contrast = (2 * (ca * cb).mean(axis=1) + 58.5225) / (
@@ -111,10 +134,23 @@ def block_score(x, y):
     return ((2 * u * v + 6.5025) / (u*u + v*v + 6.5025) * contrast).mean()
 
 
-def reference_metrics(a, b, got):
+def planes(w, h):
+    cw, ch = (w + 1)//2, (h + 1)//2
+    return (("y", 0, h, w), ("cb", w*h, ch, cw), ("cr", w*h + cw*ch, ch, cw))
+
+
+def crop(rows, width, height):
+    # Keep a common top-left origin to avoid a chroma phase change.
+    chunks = []
+    for (_, start, h, w), (_, _, th, tw) in zip(planes(W, H), planes(width, height), strict=True):
+        channel = rows[:, start:start+h*w].reshape((-1, h, w))
+        chunks.append(channel[:, :th, :tw].reshape(len(rows), -1))
+    return np.concatenate(chunks, axis=1)
+
+
+def reference_metrics(a, b, got, width=W, height=H):
     result = {}
-    for key, start, h, w in (("y", 0, H, W), ("cb", AREA, H//2, W//2),
-                             ("cr", AREA + AREA//4, H//2, W//2)):
+    for key, start, h, w in planes(width, height):
         def channel(data):
             return data[:, start:start+h*w].reshape((-1, h, w)).astype(np.float64)
         sse = sae = bias = above = exact = peak = 0
@@ -133,6 +169,7 @@ def reference_metrics(a, b, got):
             peak = max(peak, int(np.abs(d).max()))
             total += len(x) * block_score(x, y)
         row = got[key]
+        assert (row["width"], row["height"]) == (w, h)
         score = row["score"]
         assert row["frames"] == len(a) and row["exact_frames"] == exact
         assert row["worst_frame"]["index"] == int(np.argmax(per_frame))
@@ -152,7 +189,16 @@ def reference_metrics(a, b, got):
     return result
 
 
-def evaluate(src, folder):
+def edit_scores(report, expected):
+    observed = anomalies(report)
+    want, got = Counter(expected), Counter(observed)
+    return {"observed": observed, "exact": observed == expected,
+            "hits": (want & got).total(), "alerts": len(observed),
+            "missing": list((want - got).elements()), "unexpected": list((got - want).elements()),
+            "ties": report["alignment"]["ties"]}
+
+
+def evaluate(src, folder, compare):
     info = json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                           "-count_frames", "-show_entries",
                           "stream=width,height,pix_fmt,r_frame_rate,nb_read_frames",
@@ -202,8 +248,14 @@ def evaluate(src, folder):
     original = write(folder/"base.y4m", data)
     decoded = transcode(original)
     decoded_pixels = decode(decoded)
+    out["decoded_sha256"] = digest(decoded)
     assert len(decoded_pixels) == count
     out["crf23"] = reference_metrics(data, decoded_pixels, json.loads(audit("--metrics", src, decoded)))
+    w, h = W - 3, H - 3
+    x, y = crop(data, w, h), crop(decoded_pixels, w, h)
+    odd_a, odd_b = write(folder/"odd.y4m", x, w, h), write(folder/"odd-dec.y4m", y, w, h)
+    out["odd_crop"] = {"width": w, "height": h, "frames": count,
+                       "scores": reference_metrics(x, y, json.loads(audit("--metrics", odd_a, odd_b)), w, h)}
     out["unmodified_transcode_alerts"] = anomalies(json.loads(audit(cache, decoded)))
     changes, expected = altered(data)
     edited = write(folder/"edited.y4m", changes)
@@ -211,21 +263,28 @@ def evaluate(src, folder):
     audit("--metrics", src, edited, code=1)
     assert audit(src, edited) == audit(cache, edited)
     out["expected"] = expected
+    out["comparisons"] = [
+        {"unmodified_transcode_alerts": anomalies(json.loads(run(["node", cli, cache, decoded])))}
+        for cli in compare
+    ]
     for mode, video, flags in (("raw", edited, ()), ("lossless_grid", edited, ("--exact-grid",)),
                                ("transcoded", transcode(edited), ())):
         report = json.loads(audit(cache, video, *flags))
         assert report["reference"]["frames"] == count
         assert report["candidate"]["frames"] == count + 1
-        observed = anomalies(report)
-        out[mode] = {"observed": observed, "exact": observed == expected,
-                     "hits": len(set(expected) & set(observed)), "alerts": len(observed),
-                     "ties": report["alignment"]["ties"]}
+        out[mode] = edit_scores(report, expected)
+        out[mode]["input_sha256"] = digest(video)
+        for cli, entry in zip(compare, out["comparisons"], strict=True):
+            other = json.loads(run(["node", cli, cache, video, *flags]))
+            entry[mode] = edit_scores(other, expected)
     return out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=ROOT / "out" / "real-results.json")
+    parser.add_argument("--compare-cli", type=Path, action="append", default=[],
+                        help="also evaluate a trusted local audit.js on the identical edits")
     args = parser.parse_args()
     if not __debug__ or not CLI.is_file():
         raise SystemExit("Enable assertions and build the JS release first")
@@ -235,7 +294,7 @@ def main():
     for src in sources:
         try:
             with tempfile.TemporaryDirectory(prefix="mfa-real-") as folder:
-                row = evaluate(src, Path(folder))
+                row = evaluate(src, Path(folder), args.compare_cli)
             print(src.name, row["frames"], "raw", row["raw"], "CRF23", row["transcoded"], flush=True)
             rows.append(row)
         except Exception:
@@ -243,25 +302,43 @@ def main():
             print(failures[-1], flush=True)
     totals = {"sources": len(sources), "completed": len(rows), "frames": sum(r["frames"] for r in rows),
               "input_cues_checked": sum(r["input_cues_checked"] for r in rows),
+              "odd_crop_frames": sum(r["odd_crop"]["frames"] for r in rows),
               "expected_per_mode": len(rows)*4,
               "transcode_only_alerts": sum(len(r["unmodified_transcode_alerts"]) for r in rows)}
     for mode in ("raw", "lossless_grid", "transcoded"):
         totals[mode] = {k: sum(row[mode][k] for row in rows) for k in ("exact", "hits", "alerts")}
+    comparisons = []
+    for i, cli in enumerate(args.compare_cli):
+        comparison = {"file": cli.name, "sha256": digest(cli)}
+        comparison["transcode_only_alerts"] = sum(
+            len(r["comparisons"][i]["unmodified_transcode_alerts"]) for r in rows)
+        for mode in ("raw", "lossless_grid", "transcoded"):
+            comparison[mode] = {k: sum(r["comparisons"][i][mode][k] for r in rows)
+                                for k in ("exact", "hits", "alerts")}
+        comparisons.append(comparison)
     report = {"ffmpeg": run(["ffmpeg", "-version"]).decode().splitlines()[0],
+              "cli_sha256": digest(CLI), "comparisons": comparisons,
               "node": run(["node", "-v"]).decode().strip(), "numpy": np.__version__,
               "totals": totals, "results": rows, "failures": failures}
     args.report.parent.mkdir(exist_ok=True, parents=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(totals)
+    print(comparisons)
     if failures or len(rows) != len(sources):
         raise SystemExit("Incomplete cohort, see failures")
     # Re-encoded localization is descriptive. Encoder versions differ.
     # Lossless edit script regression is checked against all pinned sources.
     if totals["lossless_grid"]["exact"] != len(sources):
         raise SystemExit("Uncompressed edit localization regression, see results")
+    if totals["transcode_only_alerts"]:
+        raise SystemExit("Unexpected alerts on unedited CRF23 controls, see results")
     baseline = json.loads((ROOT/"docs"/"real-baseline.json").read_text(encoding="utf-8"))
     for current, previous in zip(rows, baseline["results"], strict=True):
-        if current["sha256"] != previous["sha256"] or current["raw"]["hits"] < previous["raw"]["hits"]:
+        expected = Counter(map(tuple, previous["expected"]))
+        previous_alerts = Counter(map(tuple, previous["raw"]["observed"]))
+        current_alerts = Counter(current["raw"]["observed"])
+        if (current["sha256"] != previous["sha256"] or Counter(current["expected"]) != expected
+                or (expected & previous_alerts) - current_alerts or current_alerts - expected):
             raise SystemExit("Default mode regression or cohort mismatch")
 
 

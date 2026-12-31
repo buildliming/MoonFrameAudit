@@ -4,7 +4,8 @@ let usage =
   #|       moon run --target js cmd/audit -- --index REF.y4m REF.mfi
   #|       moon run --target js cmd/audit -- --metrics REF.y4m CAND.y4m [--luma-only]
   #|       moon run --target js cmd/audit -- --inspect INPUT.y4m
-  #|       moon run --target js cmd/audit -- --retime MAP.json IN.srt OUT.srt
+  #|       moon run --target js cmd/audit -- --retime MAP.json IN.srt OUT.srt [--snap]
+  #|  --snap         Expand subtitle boundaries to surviving whole frames
   #|Audit and inspect also accept .mfi indexes. Metrics require raw Y4M.
   #|  --map          Emit a reusable edit map instead of a visual report
   #|  --window N     Maximum cumulative frame offset, 0..128 (12)
@@ -182,12 +183,15 @@ fn execute(opts : Options) -> Unit raise {
 ///|
 fn dispatch(args : ArrayView[String]) -> Unit raise {
   if args is ["--retime", ..] {
-    guard args is [_, map, source, output] && !output.is_empty() else {
-      raise Usage("expected --retime MAP.json IN.srt OUT.srt")
+    guard args is [_, map, source, output, .. tail] &&
+      !output.is_empty() &&
+      !output.has_prefix("--") &&
+      (tail is [] || tail is ["--snap"]) else {
+      raise Usage("expected --retime MAP.json IN.srt OUT.srt [--snap]")
     }
     let edits = @timeline.EditMap::parse(read_text(map, 8000000)[:])
     let cues = @captions.parse_srt(read_text(source, 12000000)[:])
-    let result = @captions.transfer(edits, cues[:])
+    let result = @captions.transfer(edits, cues[:], snap=!tail.is_empty())
     let issue = emit(output, result.srt())
     if !issue.is_empty() {
       raise FileProblem(issue)

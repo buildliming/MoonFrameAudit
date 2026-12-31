@@ -157,6 +157,7 @@ fn equivalent_chroma(a : String, b : String) -> Bool {
 ///|
 /// Compare synchronized Y4M streams from the first frame through EOF.
 /// Misaligned timelines must be audited separately before this pass.
+/// Configuration and cursor checks run before requesting any frame data.
 /// No result is returned on truncation, unequal length or plane mismatch.
 pub fn compare_streams(
   a : @y4m.Cursor,
@@ -164,6 +165,10 @@ pub fn compare_streams(
   threshold~ : Int32 = 1,
   luma_only~ : Bool = false,
 ) -> Comparison raise AuditError {
+  check_threshold(threshold)
+  if physical_equal(a, b) || !a.is_fresh() || !b.is_fresh() {
+    raise InvalidState("comparison requires independent fresh cursors")
+  }
   let ref_format = a.header.format
   let other = b.header.format
   if ref_format.rate != other.rate ||

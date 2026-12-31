@@ -111,6 +111,11 @@ fn check_pair(a : Plane, b : Plane, threshold : Int32) -> Unit raise AuditError 
   if a.width != b.width || a.height != b.height {
     raise Incompatible("pixel comparisons require identical visible dimensions")
   }
+  check_threshold(threshold)
+}
+
+///|
+fn check_threshold(threshold : Int32) -> Unit raise AuditError {
   if threshold < 1 || threshold > 255 {
     raise InvalidSetting("pixel threshold must be in 1..255")
   }

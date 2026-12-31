@@ -17,6 +17,7 @@ pub struct Cursor {
 }
 pub fn Cursor::from_bytes(Bytes) -> Self raise @frames.AuditError
 pub fn Cursor::index(Self) -> @frames.Track raise @frames.AuditError
+pub fn Cursor::is_fresh(Self) -> Bool
 pub fn Cursor::next(Self) -> Frame? raise @frames.AuditError
 pub fn Cursor::open(() -> Bytes? raise @frames.AuditError) -> Self raise @frames.AuditError
 

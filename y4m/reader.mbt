@@ -174,10 +174,17 @@ pub fn Cursor::next(self : Cursor) -> Frame? raise AuditError {
 }
 
 ///|
-/// Decode remaining luma planes into a fresh index. A partial cursor is
+/// True only before the first read, outside a callback, on a healthy cursor.
+/// This check never requests bytes from the source.
+pub fn Cursor::is_fresh(self : Cursor) -> Bool {
+  self.count == 0 && !self.failed && !self.busy
+}
+
+///|
+/// Decode luma planes into a fresh index. A partial cursor is
 /// rejected so that index time zero always matches source time zero.
 pub fn Cursor::index(self : Cursor) -> @frames.Track raise AuditError {
-  if self.count != 0 {
+  if !self.is_fresh() {
     raise InvalidState("indexing requires a fresh cursor")
   }
   let track = @frames.Track::new(self.header.format)

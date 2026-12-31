@@ -45,6 +45,8 @@ jobs:
           moon info
           git diff --exit-code -- '*.mbti'
           python3 tools/count_core.py
+      - name: Measure library coverage against the 0.2.0 baseline
+        run: python3 tools/check_coverage.py
       - name: Run examples, codec comparisons and package check
         run: |
           moon run example --target wasm-gc
@@ -72,7 +74,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: real-results
-          path: out/real-results.json
+          path: |
+            out/real-results.json
+            out/coverage.json
           if-no-files-found: warn
 
   windows:

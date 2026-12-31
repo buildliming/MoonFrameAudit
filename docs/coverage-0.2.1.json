@@ -1,0 +1,131 @@
+{
+  "module_version": "0.2.1",
+  "backend": "js",
+  "unit": "MoonBit instrumentation points",
+  "covered": 1655,
+  "total": 1780,
+  "files": {
+    "alignment.mbt": {
+      "covered": 75,
+      "total": 79
+    },
+    "captions/check.mbt": {
+      "covered": 35,
+      "total": 38
+    },
+    "captions/srt.mbt": {
+      "covered": 100,
+      "total": 110
+    },
+    "captions/transfer.mbt": {
+      "covered": 71,
+      "total": 80
+    },
+    "export.mbt": {
+      "covered": 83,
+      "total": 88
+    },
+    "frames/format.mbt": {
+      "covered": 63,
+      "total": 74
+    },
+    "frames/index.mbt": {
+      "covered": 69,
+      "total": 73
+    },
+    "frames/stream.mbt": {
+      "covered": 90,
+      "total": 96
+    },
+    "frames/track.mbt": {
+      "covered": 46,
+      "total": 50
+    },
+    "input.mbt": {
+      "covered": 0,
+      "total": 0
+    },
+    "inspect/analyze.mbt": {
+      "covered": 111,
+      "total": 121
+    },
+    "inspect/export.mbt": {
+      "covered": 39,
+      "total": 39
+    },
+    "mapping.mbt": {
+      "covered": 39,
+      "total": 39
+    },
+    "metrics/export.mbt": {
+      "covered": 43,
+      "total": 43
+    },
+    "metrics/measure.mbt": {
+      "covered": 73,
+      "total": 74
+    },
+    "metrics/pool.mbt": {
+      "covered": 64,
+      "total": 67
+    },
+    "pixels/decode.mbt": {
+      "covered": 50,
+      "total": 51
+    },
+    "pixels/plane.mbt": {
+      "covered": 37,
+      "total": 43
+    },
+    "pixels/stats.mbt": {
+      "covered": 58,
+      "total": 62
+    },
+    "regions.mbt": {
+      "covered": 46,
+      "total": 46
+    },
+    "report.mbt": {
+      "covered": 63,
+      "total": 69
+    },
+    "timeline/codec.mbt": {
+      "covered": 65,
+      "total": 70
+    },
+    "timeline/map.mbt": {
+      "covered": 56,
+      "total": 61
+    },
+    "timeline/selection.mbt": {
+      "covered": 53,
+      "total": 53
+    },
+    "timing/clock.mbt": {
+      "covered": 31,
+      "total": 39
+    },
+    "timing/stamps.mbt": {
+      "covered": 59,
+      "total": 67
+    },
+    "timing/timecode.mbt": {
+      "covered": 40,
+      "total": 47
+    },
+    "y4m/reader.mbt": {
+      "covered": 70,
+      "total": 72
+    },
+    "y4m/write.mbt": {
+      "covered": 26,
+      "total": 29
+    }
+  },
+  "excluded": [
+    "cmd/audit/io.mbt",
+    "cmd/audit/main.mbt",
+    "cmd/audit/metrics.mbt",
+    "example/main.mbt"
+  ]
+}

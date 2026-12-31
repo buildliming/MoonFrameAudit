@@ -1,0 +1,51 @@
+--- a/alignment.mbt
++++ b/alignment.mbt
+@@ -50 +50 @@
+-  ((scaled_mean + peak / 4).min(2 * gap - 1), if total == 0 { 1 } else { 0 })
++  ((scaled_mean + peak / 4).min(2 * gap - 1), total)
+@@ -63,3 +63,3 @@
+-  // The secondary score counts complete grid matches, at most 100000.
+-  mut prev_exact : FixedArray[Int32]
+-  mut curr_exact : FixedArray[Int32]
++  // 100000 paired frames can contribute 4896000000 absolute units.
++  mut prev_error : FixedArray[Int64]
++  mut curr_error : FixedArray[Int64]
+@@ -82,2 +82,2 @@
+-    prev_exact: FixedArray::make(width, 0),
+-    curr_exact: FixedArray::make(width, 0),
++    prev_error: FixedArray::make(width, 0L),
++    curr_error: FixedArray::make(width, 0L),
+@@ -126 +126 @@
+-    // Prefer exact matches only among paths with the same primary cost.
++    // Minimize grid error only among paths with the same primary cost.
+@@ -130 +130 @@
+-    let mut exact = -1
++    let mut error = 4896000001L
+@@ -134 +134 @@
+-      exact = self.prev_exact[k] + delta
++      error = self.prev_error[k] + delta.to_int64()
+@@ -138 +138 @@
+-      if self.prev_exact[k + 1] >= exact {
++      if self.prev_error[k + 1] <= error {
+@@ -140 +140 @@
+-        exact = self.prev_exact[k + 1]
++        error = self.prev_error[k + 1]
+@@ -145 +145 @@
+-      if self.curr_exact[k - 1] >= exact {
++      if self.curr_error[k - 1] <= error {
+@@ -147 +147 @@
+-        exact = self.curr_exact[k - 1]
++        error = self.curr_error[k - 1]
+@@ -150 +150 @@
+-    self.curr_exact[k] = exact
++    self.curr_error[k] = error
+@@ -157,3 +157,3 @@
+-  let saved_exact = self.prev_exact
+-  self.prev_exact = self.curr_exact
+-  self.curr_exact = saved_exact
++  let saved_error = self.prev_error
++  self.prev_error = self.curr_error
++  self.curr_error = saved_error
+@@ -207 +207 @@
+-/// Among equal costs, maximize complete grid matches before applying
++/// Among equal costs, minimize total absolute grid error before applying

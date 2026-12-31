@@ -3,3 +3,8 @@ import {
   "shunge/moonframeaudit/frames",
   "moonbitlang/core/json",
 }
+
+import {
+  "shunge/moonframeaudit" @audit,
+  "shunge/moonframeaudit/frames",
+} for "test"

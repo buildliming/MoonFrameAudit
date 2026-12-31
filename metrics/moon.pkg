@@ -5,3 +5,7 @@ import {
   "moonbitlang/core/math",
   "moonbitlang/core/json",
 }
+
+import {
+  "shunge/moonframeaudit/y4m",
+} for "test"

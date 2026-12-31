@@ -1,6 +1,6 @@
 # MoonFrameAudit
 
-[![CI](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml/badge.svg?branch=default)](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml) · [Mooncakes](https://mooncakes.io/docs/shunge/moonframeaudit) · [申报书](https://github.com/buildliming/MoonFrameAudit/blob/default/项目申报书.pdf) · [选题调研](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/scope.md) · [算法与限制](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/algorithm.md) · [验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification.md) · [MIT](https://github.com/buildliming/MoonFrameAudit/blob/default/LICENSE)
+[![CI](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml/badge.svg?branch=default)](https://github.com/buildliming/MoonFrameAudit/actions/workflows/ci.yml) · [Mooncakes](https://mooncakes.io/docs/shunge/moonframeaudit) · [申报书（0.2.0）](https://github.com/buildliming/MoonFrameAudit/blob/default/项目申报书.pdf) · [选题调研](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/scope.md) · [算法与限制](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/algorithm.md) · [验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification-0.2.1.md) · [MIT](https://github.com/buildliming/MoonFrameAudit/blob/default/LICENSE)
 
 **比较同一段视频的两个版本，找出缺帧、重复帧、插入帧和局部画面变化。** 比如交付片先少了一帧，再多出一帧，片长恰好没变。MoonFrameAudit 先恢复两版画面的对应关系，再报告各自的帧号、时间和变化位置。
 
@@ -8,7 +8,7 @@ Pure MoonBit, reference-based video quality control. Align two constant-rate fra
 
 ## 作为库安装
 
-在已有 MoonBit 模块中运行 `moon add shunge/moonframeaudit@0.2.0`。在调用方的 `moon.pkg` 中按需导入。以下示例使用根包，完整代码见下方「接入 MoonBit」。
+在已有 MoonBit 模块中运行 `moon add shunge/moonframeaudit@0.2.1`。在调用方的 `moon.pkg` 中按需导入。以下示例使用根包，完整代码见下方「接入 MoonBit」。
 
 ```moonbit
 import {
@@ -101,7 +101,7 @@ moon run cmd/audit --target js -- reference.mfi candidate.y4m --exact-grid --map
 moon run cmd/audit --target js -- --retime edits.json original.srt delivery.srt
 ```
 
-`--retime` 只创建新的 UTF-8 字幕文件，标准输出逐条列出迁移决定。默认跳过删除内容，在目标新增区间拆分字幕。复核同分路径和镜头边界后再交付。离线页面仅加载常规双片报告。
+`--retime` 只创建新的 UTF-8 字幕文件，标准输出逐条列出迁移决定。默认跳过删除内容，在目标新增区间拆分字幕。默认保留帧内毫秒偏移。如果提示取整后字幕时长为零，可在命令末尾追加 `--snap`，将本次迁移的所有字幕扩展到整帧边界。复核同分路径和镜头边界后再交付。离线页面仅加载常规双片报告。
 
 若视频帧数、帧率及尺寸一致，且时间线已对齐，可逐像素比较各个平面。默认要求色度布局兼容。加 `--luma-only` 可只比较亮度。
 
@@ -147,9 +147,10 @@ moon build --target js --release --deny-warn
 python tools/verify.py
 python tools/verify_editor.py
 python tools/count_core.py
+python tools/check_coverage.py
 ```
 
-程序在 [Xiph 实拍测试集](https://media.xiph.org/video/derf/)的 8 段视频共 2,551 帧中按相同比例注入 32 处改动。无损网格模式精确定位 32 处，默认模式精确定位 28 处，H.264 CRF 23 转码后默认模式精确定位 24 处。以上为开发回归集结果。条件、漏检和逐片输出见[验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification.md)。
+程序在 [Xiph 实拍测试集](https://media.xiph.org/video/derf/)的 8 段视频共 2,551 帧中按相同比例注入 32 处改动。无损网格模式精确定位 32 处，默认模式精确定位 28 处，本机 H.264 CRF 23 转码后默认模式精确定位 24 处。转码结果会受编码器和运行环境影响。另对所有帧执行了 173 × 141 奇数尺寸裁剪，使用 NumPy 复核三个通道的指标。以上为开发回归集结果。条件、漏检和逐片输出见[验证记录](https://github.com/buildliming/MoonFrameAudit/blob/default/docs/verification-0.2.1.md)。
 
 复现实拍回归需要 Python 3.12、NumPy、curl、FFmpeg 与 FFprobe。脚本首次运行从来源站点获取素材，核验 SHA-256 后写入本地缓存。原始视频不随包分发。
 

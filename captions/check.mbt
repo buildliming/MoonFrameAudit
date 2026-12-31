@@ -16,7 +16,8 @@ pub struct Warning {
 }
 
 ///|
-/// Validate a sequence in display order. For overlapping captions,
+/// Validate timing in chronological order, returning findings in input
+/// order. Equal starts retain input order. For overlapping captions,
 /// name the earlier cue with the furthest end. A backward start is
 /// flagged as unsorted. Timing checks still use original cue ordinals.
 /// Durations and the optional media limit are in milliseconds.
@@ -35,22 +36,44 @@ pub fn check(
   if cues.length() > MAX_CUES {
     raise LimitExceeded("too many captions to check")
   }
+  if cues.is_empty() {
+    return []
+  }
+  let order = Array::makei(cues.length(), fn(i) { i })
+  for i = 1; i < cues.length(); i = i + 1 {
+    if cues[i].start_ms < cues[i - 1].start_ms {
+      order.sort_by(fn(a, b) {
+        let by_time = cues[a].start_ms.compare(cues[b].start_ms)
+        if by_time == 0 {
+          a.compare(b)
+        } else {
+          by_time
+        }
+      })
+      break
+    }
+  }
+  let timing : Array[Problem?] = Array::make(cues.length(), None)
+  let mut furthest = order[0]
+  for k = 1; k < order.length(); k = k + 1 {
+    let i = order[k]
+    let gap = cues[i].start_ms - cues[furthest].end_ms
+    if gap < 0L {
+      timing[i] = Some(Overlap(furthest))
+    } else if gap < min_gap {
+      timing[i] = Some(NarrowGap(gap))
+    }
+    if cues[i].end_ms > cues[furthest].end_ms {
+      furthest = i
+    }
+  }
   let warnings : Array[Warning] = []
-  let mut furthest = 0
   for i, cue in cues {
-    if i > 0 {
-      let previous = cues[furthest]
-      let gap = cue.start_ms - previous.end_ms
-      if cue.start_ms < cues[i - 1].start_ms {
-        warnings.push({ cue: i, problem: Unsorted, })
-      } else if gap < 0L && previous.start_ms < cue.end_ms {
-        warnings.push({ cue: i, problem: Overlap(furthest), })
-      } else if gap >= 0L && gap < min_gap {
-        warnings.push({ cue: i, problem: NarrowGap(gap), })
-      }
-      if cue.end_ms > previous.end_ms {
-        furthest = i
-      }
+    if i > 0 && cue.start_ms < cues[i - 1].start_ms {
+      warnings.push({ cue: i, problem: Unsorted, })
+    }
+    if timing[i] is Some(problem) {
+      warnings.push({ cue: i, problem, })
     }
     let duration = cue.end_ms - cue.start_ms
     if duration < min_duration {

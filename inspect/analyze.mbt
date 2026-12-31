@@ -359,12 +359,12 @@ fn order(a : Finding, b : Finding) -> Int32 {
   if a.end != b.end {
     return a.end - b.end
   }
-  a.kind.label().compare(b.kind.label())
+  a.kind.label().lexical_compare(b.kind.label())
 }
 
 ///|
 /// Flush pending runs at EOF and take the union when counting flagged
-/// frames. Findings are sorted by start, end, then label.
+/// frames. Findings are sorted by start, end, then label in lexical order.
 pub fn Detector::finish(self : Detector) -> Scan raise AuditError {
   if self.closed {
     raise InvalidState("detector already closed")

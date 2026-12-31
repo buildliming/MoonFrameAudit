@@ -178,6 +178,13 @@ pub fn parse_srt(input : StringView) -> Array[Cue] raise AuditError {
 }
 
 ///|
+/// Count the decimal ordinal, two fixed-width timestamps, separator,
+/// four LF code units and text. The transfer budget uses the same profile.
+fn record_size(number : Int32, text : String) -> Int32 {
+  number.to_string().length() + 2 * 12 + 5 + 4 + text.length()
+}
+
+///|
 /// Serialize one-based cue numbers in supplied order. Output ends
 /// with a blank line after the final record. No BOM is added.
 pub fn write_srt(cues : ArrayView[Cue]) -> String raise AuditError {
@@ -190,7 +197,7 @@ pub fn write_srt(cues : ArrayView[Cue]) -> String raise AuditError {
     let start = format_stamp(cue.start_ms)
     let end = format_stamp(cue.end_ms)
     let header = "\{i+1}\n\{start} --> \{end}\n"
-    length += header.length() + cue.text.length() + 2
+    length += record_size(i + 1, cue.text)
     if length > MAX_TEXT {
       raise LimitExceeded("caption output exceeds \{MAX_TEXT} code units")
     }
