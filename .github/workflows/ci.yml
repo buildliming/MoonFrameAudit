@@ -61,7 +61,7 @@ jobs:
           test "${GITHUB_REF_NAME}" = "v$(sed -n 's/^version = "\(.*\)"$/\1/p' moon.mod)"
           python3 tools/check_install.py
       - name: Cache verified media for the next run
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .work/real-v2/*.y4m
           key: xiph-qcif-${{ hashFiles('docs/corpus.json') }}
@@ -71,7 +71,7 @@ jobs:
           python3 tools/real_cases.py
       - name: Preserve measurements and mismatches
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: real-results
           path: |
@@ -86,7 +86,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: ilammy/msvc-dev-cmd@v1
       - name: Install the same toolchain used by the editor
         shell: pwsh
         run: |
@@ -98,6 +97,11 @@ jobs:
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsRoot = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vsRoot) { throw 'No Visual Studio installation with MSVC found' }
+          & (Join-Path $vsRoot 'Common7\Tools\Launch-VsDevShell.ps1') -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          Get-Command cl.exe -ErrorAction Stop
           moon version --all
           $server = moon-lsp --version
           if (!$server.StartsWith("v$env:MOONBIT_INSTALL_VERSION ")) { throw "Unexpected language server $server" }
